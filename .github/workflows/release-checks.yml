@@ -42,7 +42,8 @@ jobs:
       - name: Test release gates with negative fixtures
         run: python -B -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Download exact offline child tools and their dependencies
-        run: python -m pip download --only-binary=:all: -r requirements-build.txt -r requirements-test.txt --dest "$RUNNER_TEMP/launcher-tool-wheelhouse"
+        run: >-
+          python -m pip download --only-binary=:all: -r requirements-build.txt -r requirements-test.txt --dest "$RUNNER_TEMP/launcher-tool-wheelhouse"
       - name: Check source hygiene, legal metadata and native suite inventory
         run: python -B scripts/check_release.py --json "$RUNNER_TEMP/source-preflight.json"
       - name: Freeze deterministic build timestamp
