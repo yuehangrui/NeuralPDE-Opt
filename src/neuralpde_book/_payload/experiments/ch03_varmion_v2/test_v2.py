@@ -11,6 +11,22 @@ from model import VariationalMap
 
 
 class V2Tests(unittest.TestCase):
+    def test_dense_and_spd_maps_accept_separate_linear_load_channels(self):
+        rng=np.random.default_rng(19);q=rng.normal(size=(4,4));k0=q@q.T+np.eye(4)
+        sensors=torch.as_tensor(rng.uniform(.5,1.5,size=(3,289)),dtype=torch.float64)
+        zf=torch.as_tensor(rng.normal(size=(3,4)),dtype=torch.float64)
+        zq=torch.as_tensor(rng.normal(size=(3,4)),dtype=torch.float64)
+        zeros=torch.zeros_like(zq)
+        for kind in ('dense','spd'):
+            with self.subTest(kind=kind):
+                model=MatrixMap(kind,1.,.2,k0,width=8).double().eval()
+                legacy=model(sensors,zf)
+                torch.testing.assert_close(model(sensors,zf,zeros),legacy,rtol=0,atol=0)
+                torch.testing.assert_close(
+                    model(sensors,zf,zq),model(sensors,zf)+model(sensors,zq),
+                    rtol=1e-12,atol=1e-12,
+                )
+
     def test_dense_control_matches_existing_architecture(self):
         rng=np.random.default_rng(1);q=rng.normal(size=(4,4));k0=q@q.T+np.eye(4)
         c=torch.as_tensor(rng.uniform(.5,1.5,size=(3,65,65)),dtype=torch.float32)

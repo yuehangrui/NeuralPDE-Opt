@@ -10,9 +10,10 @@ from pathlib import Path
 import numpy as np
 import torch
 from model_v2 import operator_loss, supervised_loss
-from common import dump, save
+from common import dump, save, verify
 from neuralpde_opt.chapter3.reaction_training import seed_everything
 from neuralpde_opt.chapter3.operator_training import capture_rng, restore_rng, _cpu_copy
+from neuralpde_opt.chapter3.checkpoint_artifacts import validate_run_artifacts
 
 
 def tensors(arrays, device):
@@ -54,6 +55,9 @@ def fit(
     if resume:
         if json.loads((path / "identity.json").read_text()) != identity:
             raise ValueError("Training identity changed")
+        if (path / 'COMPLETE').exists():
+            verify(path, 'COMPLETE')
+            return validate_run_artifacts(path, identity, config['epochs'], require_complete=True)
     else:
         path.mkdir(parents=True, exist_ok=False)
         dump(path / "identity.json", identity)
@@ -81,9 +85,10 @@ def fit(
         parameter_count=sum(p.numel() for p in model.parameters()),
     )
     if resume:
-        state = torch.load(path / "last.pt", map_location="cpu", weights_only=True)
-        if state["identity"] != identity:
-            raise ValueError("Checkpoint identity changed")
+        state = validate_run_artifacts(path, identity, config['epochs'], repair=True,
+            save=save, dump=dump, model_template=model.state_dict(),
+            expected_steps=torch.load(path / 'last.pt', map_location='cpu', weights_only=True)['epoch']
+                           * math.ceil(len(arrays['train']['sensors']) / config['batch_size']))
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         sched.load_state_dict(state["scheduler"])
@@ -191,6 +196,8 @@ def fit(
             print(
                 "V2_PROGRESS", path.parent.name, seed, epoch, val, state["best_score"], flush=True
             )
+    validate_run_artifacts(path, identity, config['epochs'], state=state,
+                           expected_steps=state['epoch'] * math.ceil(count / config['batch_size']))
     if end == config["epochs"]:
         steps = config["epochs"] * math.ceil(count / config["batch_size"])
         if state["steps"] != steps or state["visits"] != count * config["epochs"]:

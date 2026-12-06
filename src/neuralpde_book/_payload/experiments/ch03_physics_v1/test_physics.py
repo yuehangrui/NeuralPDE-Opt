@@ -63,6 +63,7 @@ class PhysicsTests(unittest.TestCase):
     def test_direct_solution_stationarity_and_energy_identity(self):
         c=self.data['train']['c'][:2];u=torch.tensor(self.data['train']['y'][:2]);local=self.kernel.local(c)
         self.assertLess(float(self.kernel.relative_residual(u,local).max()),1e-12)
+        self.assertLess(float(self.kernel.weak_residual_loss(u,local).max()),1e-24)
         y=u+torch.tensor(.1*np.random.default_rng(1).normal(size=u.shape));y.flatten(1)[:,self.system.boundary]=0
         difference=self.kernel.energy(y,local)-self.kernel.energy(u,local)
         e=y-u;el=e.flatten(1)[:,self.kernel.elements]
@@ -117,10 +118,47 @@ class PhysicsTests(unittest.TestCase):
     @unittest.skipUnless(torch.cuda.is_available(),'CUDA unavailable')
     def test_exact_resume_selection_and_certificate_cuda(self):self.resume_check('cuda')
 
+    def test_residual_objective_is_finite_and_differentiable(self):
+        c=self.data['train']['c'][:2];local=self.kernel.local(c)
+        prediction=torch.tensor(.8*self.data['train']['y'][:2],requires_grad=True)
+        prediction.data[:,0,:]=0;prediction.data[:,-1,:]=0
+        prediction.data[:,:,0]=0;prediction.data[:,:,-1]=0
+        mask=torch.zeros(2,dtype=torch.bool)
+        loss,data,energy,residual=objective(
+            prediction,None,mask,local,self.kernel,0.0,0,2,residual_weight=1.0,return_residual=True
+        )
+        self.assertEqual(data.item(),0.0);self.assertEqual(energy.item(),0.0)
+        self.assertTrue(torch.isfinite(loss));self.assertGreater(residual.item(),0.0)
+        loss.backward();self.assertTrue(torch.isfinite(prediction.grad).all())
+        self.assertGreater(float(prediction.grad.abs().sum()),0.0)
+
+    def test_residual_only_opt_in_training_and_delivery(self):
+        config=json.loads((Path(__file__).parent/'config.json').read_text())
+        config.update(epochs=2,batch_size=5,eval_batch_size=5,checkpoint_every=1,
+                      train_eval_every=1,cpu_threads=1)
+        config['model']['kwargs'].update(modes=2,width=4,layers=1)
+        case={'name':'residual_only','labels':0,'physics_weight':0.0,'residual_weight':1.0}
+        config['cases']=[case]
+        validate_config(config)
+        norm=normalize_inputs(self.data,self.geometry)
+        path=self.root/'residual_only'
+        state=train_one(path,config,case,2,self.data,self.geometry,self.system,norm,
+                        {'synthetic':True},device='cpu')
+        self.assertEqual(state['physics_input_visits'],config['epochs']*len(self.data['train']['c']))
+        self.assertTrue(all(row['relative_weak_residual_objective']>0 for row in state['history']))
+        result=finish_one(path,state,config,case,self.data,self.geometry,self.system,'cpu')
+        self.assertEqual(result['case'],case)
+        verify(path)
+
     def test_config_rejects_empty_physics_and_test(self):
         config=json.loads((Path(__file__).parent/'config.json').read_text());validate_config(config)
         with self.assertRaises(ValueError):validate_config({**config,'test_evaluations':1})
         config['cases']=[{'name':'empty','labels':0,'physics_weight':0}]
         with self.assertRaises(ValueError):validate_config(config)
+        config['cases']=[{'name':'residual','labels':0,'physics_weight':0,'residual_weight':1}]
+        validate_config(config)
+        config['cases'][0]['residual_weight']=-1
+        with self.assertRaises(ValueError):validate_config(config)
 
 if __name__=='__main__':unittest.main()
+

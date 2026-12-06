@@ -10,11 +10,13 @@ import json
 import math
 import numpy as np
 import torch
+from book_checkpoint_io import load_checkpoint as load_data_checkpoint
 from torch import nn
 from scipy import sparse
 from scipy.sparse.linalg import splu
 from scipy.fft import dstn, idstn
 from scipy.interpolate import RegularGridInterpolator
+from book_checkpoint_compat import require_identity
 
 ALPHA = 1e-3
 DTYPE = torch.float64
@@ -231,9 +233,8 @@ def write_json(path, value):
 
 
 def load_checkpoint(path):
-    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
-    if checkpoint["source_identity"] != identity():
-        raise ValueError("checkpoint source identity mismatch")
+    checkpoint = load_data_checkpoint(path, map_location="cpu", allow_numpy=True)
+    require_identity(checkpoint.get("source_identity"), identity(), "ch04-depth", path)
     net = CoordinateNet(**checkpoint["network"])
     net.load_state_dict(checkpoint["model"])
     return net, checkpoint

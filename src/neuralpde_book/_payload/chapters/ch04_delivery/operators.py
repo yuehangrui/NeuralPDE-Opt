@@ -17,6 +17,7 @@ from chapters.ch04_adaptation.operator_models import MIMO, RBDINO
 from chapters.ch04_adaptation.operator_data import generate, validate, basis, EIGENVALUES, ALPHA
 from chapters.ch04_adaptation.train_operators import pca
 from .frozen_jobs import write
+from book_checkpoint_compat import require_identity
 
 
 def identity():
@@ -66,8 +67,9 @@ class ModalMIMO(nn.Module):
 
 def load(path, device="cpu"):
     ck = torch.load(path, map_location="cpu", weights_only=True)
-    if ck["schema"] != "ch04-delivery-operator-v1" or ck["source_identity"] != identity():
-        raise ValueError("checkpoint identity mismatch")
+    if ck["schema"] != "ch04-delivery-operator-v1":
+        raise ValueError("checkpoint schema mismatch")
+    require_identity(ck.get("source_identity"), identity(), "ch04-modal", path)
     net = ModalMIMO() if ck["method"] == "mimo" else RBDINO()
     net = net.double().to(device)
     net.load_state_dict(ck["model"])

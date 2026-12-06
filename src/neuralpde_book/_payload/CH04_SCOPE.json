@@ -1,0 +1,536 @@
+{
+  "schema": "chapter4-current-manuscript-v1",
+  "chapter": "4",
+  "review_date": "2026-12-04",
+  "book_sha256": "2c29ac1fc2b3329b843f697f06bb7a419c16a4a974d6b33704c12e407964d9cb",
+  "book_pdf_pages": 128,
+  "legacy_mapping_sha256": "891e18b930bdd42b98e55ffeb349e54cafcfd6792501384b806aa5454896a592",
+  "note": "Current Chapter 4 leaf-section mapping from the verified 2026-11-30 manuscript. Historical training identities and results remain unchanged; this mapping does not certify new training or continuum guarantees. Fusion supplement: additional source coverage is explicitly separated from retained accepted experiments and pending formal scientific accuracy.",
+  "rows": [
+    {
+      "subsection": "4.1",
+      "section": "4.1: Introduction, p. 69-71",
+      "coverage": "context supported by running example",
+      "source_paths": [
+        "chapters/ch04/problem.py",
+        "chapters/ch04_delivery/README.md"
+      ],
+      "implementation": "The smooth-control workflows instantiate state, control, adjoint and optimization roles in the common PDE-constrained formulation.",
+      "boundary": "General PDE-constrained formulation is context, not a claim that all state equations/design/inverse problems are implemented.",
+      "equations": [
+        "4.1",
+        "4.2"
+      ],
+      "pdf_pages": [
+        75,
+        76,
+        77
+      ],
+      "printed_pages": [
+        69,
+        70,
+        71
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04/problem.py",
+          "line": 14,
+          "anchor": "class Problem:"
+        }
+      ]
+    },
+    {
+      "subsection": "4.2",
+      "section": "4.2: Representative Smooth PDE-Constrained Problems, p. 71-73",
+      "coverage": "representative elliptic control and source inverse cases",
+      "source_paths": [
+        "chapters/ch04/problem.py",
+        "chapters/ch04_completion/fem_nn.py",
+        "chapters/ch04_depth/training.py"
+      ],
+      "implementation": "Linear-quadratic distributed Poisson control uses alpha=.001 and a declared sine-coefficient family. Elliptic learned-source identification adds nonlinear-coordinate-network and sparse/noisy/regularized inverse variants.",
+      "boundary": "The implemented control case is linear-quadratic Poisson with alpha=.001 and a fixed declared family; no general geometry/material design workflow.",
+      "equations": [
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6"
+      ],
+      "pdf_pages": [
+        77,
+        78,
+        79
+      ],
+      "printed_pages": [
+        71,
+        72,
+        73
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04/problem.py",
+          "line": 14,
+          "anchor": "class Problem:"
+        },
+        {
+          "path": "chapters/ch04_completion/fem_nn.py",
+          "line": 20,
+          "anchor": "class SparseSolve(torch.autograd.Function):"
+        },
+        {
+          "path": "chapters/ch04_depth/training.py",
+          "line": 29,
+          "anchor": "def observations(train_count=256, val_count=128, noise=0.01, seed=20261026):"
+        }
+      ]
+    },
+    {
+      "subsection": "4.3",
+      "section": "4.3: Classical Numerical Methods for Smooth Problems, p. 73-75",
+      "coverage": "representative classical and derivative checks",
+      "source_paths": [
+        "chapters/ch04/fem.py",
+        "chapters/ch04_completion/classical.py",
+        "chapters/ch04_adaptation/discrete_derivatives.py"
+      ],
+      "implementation": "Classical spectral and P1 FEM references support state/adjoint, reduced-gradient and mesh-refinement checks, including actual discrete transpose differentiation.",
+      "boundary": "FEM/spectral discretization refinements replace artificial seed repetitions for deterministic classical solvers.",
+      "equations": [
+        "4.7",
+        "4.8",
+        "4.9"
+      ],
+      "pdf_pages": [
+        79,
+        80,
+        81
+      ],
+      "printed_pages": [
+        73,
+        74,
+        75
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04/fem.py",
+          "line": 16,
+          "anchor": "class Reference:"
+        },
+        {
+          "path": "chapters/ch04_completion/classical.py",
+          "line": 10,
+          "anchor": "def spectral(maxiter=300):"
+        },
+        {
+          "path": "chapters/ch04_completion/classical.py",
+          "line": 38,
+          "anchor": "def fem(mesh=32, maxiter=500):"
+        },
+        {
+          "path": "chapters/ch04_adaptation/discrete_derivatives.py",
+          "line": 13,
+          "anchor": "def jacobian(K, M, y):"
+        }
+      ]
+    },
+    {
+      "subsection": "4.4.1",
+      "section": "4.4.1: Instance-Wise Neural Formulations, p. 75-78",
+      "coverage": "implemented with explicit finite feature bilevel limit",
+      "source_paths": [
+        "chapters/ch04/models.py",
+        "chapters/ch04/training.py",
+        "chapters/ch04_adaptation/instance.py",
+        "chapters/ch04_completion/bilevel.py"
+      ],
+      "implementation": "Penalty PINN, projected/eliminated-control KKT residuals, adapted instance networks and a finite-feature implicit bilevel solver instantiate the section's principal formulations.",
+      "boundary": "KKT eliminates u through u=-p/alpha, explicitly allowed by the manuscript. Frequency-enriched head correction is separate from native neural optimization. Bilevel uses fixed sine features and an invertible convex lower problem.",
+      "equations": [
+        "4.10",
+        "4.11",
+        "4.12",
+        "4.13",
+        "4.14",
+        "4.15",
+        "4.16"
+      ],
+      "pdf_pages": [
+        81,
+        82,
+        83,
+        84
+      ],
+      "printed_pages": [
+        75,
+        76,
+        77,
+        78
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04/models.py",
+          "line": 41,
+          "anchor": "class Fields(nn.Module):"
+        },
+        {
+          "path": "chapters/ch04/models.py",
+          "line": 65,
+          "anchor": "def loss_terms(model, problem, x, penalty=1.0, multiplier=None):"
+        },
+        {
+          "path": "chapters/ch04/training.py",
+          "line": 25,
+          "anchor": "class Config:"
+        },
+        {
+          "path": "chapters/ch04_adaptation/instance.py",
+          "line": 26,
+          "anchor": "def quadrature(n):"
+        },
+        {
+          "path": "chapters/ch04_completion/bilevel.py",
+          "line": 17,
+          "anchor": "class Bilevel:"
+        }
+      ]
+    },
+    {
+      "subsection": "4.4.2",
+      "section": "4.4.2: Neural Operator Methods, p. 78-82",
+      "coverage": "partial reconstruction regularization missing",
+      "source_paths": [
+        "chapters/ch04_operator_adaptation/models.py",
+        "chapters/ch04_operator_adaptation/training.py",
+        "chapters/ch04_adaptation/operator_models.py",
+        "chapters/ch04_delivery/operators.py",
+        "chapters/ch04_delivery/assessment.py"
+      ],
+      "implementation": "FNO, DeepONet, Fourier-trunk DeepONet, MIMO state/KKT maps and operator-assisted reduced-coordinate optimization are implemented for the fixed declared control family.",
+      "boundary": "FNO/DeepONet/Fourier-enhanced DeepONet and MIMO state/KKT maps are present. FEDONet has a Fourier trunk embedding, not an input-reconstruction decoder. No encoder/state-decoder/input-decoder reconstruction loss or online reconstruction penalty from (4.21)-(4.23) exists. Current online optimization changes 17 sine coefficients directly; interpret as a fixed sine control head or place with the classical reduced-space hybrid, not a general trainable neural-control realization of (4.17)/(4.20).",
+      "equations": [
+        "4.17",
+        "4.18",
+        "4.19",
+        "4.20",
+        "4.21",
+        "4.22",
+        "4.23",
+        "4.24",
+        "4.25",
+        "4.26"
+      ],
+      "pdf_pages": [
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "printed_pages": [
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04_operator_adaptation/models.py",
+          "line": 19,
+          "anchor": "class AdaptedOperator(nn.Module):"
+        },
+        {
+          "path": "chapters/ch04_operator_adaptation/training.py",
+          "line": 19,
+          "anchor": "class Config:"
+        },
+        {
+          "path": "chapters/ch04_adaptation/operator_models.py",
+          "line": 24,
+          "anchor": "class MIMO(nn.Module):"
+        },
+        {
+          "path": "chapters/ch04_delivery/operators.py",
+          "line": 33,
+          "anchor": "class ModalMIMO(nn.Module):"
+        },
+        {
+          "path": "chapters/ch04_delivery/assessment.py",
+          "line": 106,
+          "anchor": "def online(model, entry, f, yd):"
+        }
+      ]
+    },
+    {
+      "subsection": "4.4.3",
+      "section": "4.4.3: Comparison Across Neural Strategies, p. 82-83",
+      "coverage": "comparison diagnostics present with scope limits",
+      "source_paths": [
+        "chapters/ch04_delivery/metrics.py",
+        "chapters/ch04_delivery/assessment.py",
+        "chapters/ch04_delivery/audit.py"
+      ],
+      "implementation": "Common feasibility, physical-PDE consistency, true objective/gradient, held-out prediction and reload diagnostics support comparison across the retained strategies.",
+      "boundary": "Shared checks do not make parameter spaces, budgets or head correction equivalent. No universal architecture ranking or matched-accuracy speedup is warranted.",
+      "equations": [],
+      "pdf_pages": [
+        88,
+        89
+      ],
+      "printed_pages": [
+        82,
+        83
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04_delivery/metrics.py",
+          "line": 11,
+          "anchor": "def control_metrics(f, yd, u, y_prediction=None, p_prediction=None):"
+        },
+        {
+          "path": "chapters/ch04_delivery/assessment.py",
+          "line": 29,
+          "anchor": "class CoefficientField(nn.Module):"
+        },
+        {
+          "path": "chapters/ch04_delivery/audit.py",
+          "line": 17,
+          "anchor": "def close(a, b):"
+        }
+      ]
+    },
+    {
+      "subsection": "4.5.1",
+      "section": "4.5.1: Structure-Informed Neural Network Methods, p. 84-86",
+      "coverage": "implemented both baseline and nonlinear depth variants",
+      "source_paths": [
+        "chapters/ch04/models.py",
+        "chapters/ch04_adaptation/instance.py",
+        "chapters/ch04_completion/deep_uzawa.py",
+        "chapters/ch04_delivery/hybrids.py",
+        "chapters/ch04_depth/training.py"
+      ],
+      "implementation": "ALM and Deep Uzawa have both baseline and nonlinear-coordinate-network depth variants, with explicit source adaptation, multiplier conventions and inner/outer records.",
+      "boundary": "Book f=0 Deep Uzawa has a consistent nonzero-source adaptation. Analytic control block and multiplier conventions must be stated. Nonlinear network representation does not mean a nonlinear PDE.",
+      "equations": [
+        "4.27",
+        "4.28",
+        "4.29",
+        "4.30",
+        "4.31",
+        "4.32",
+        "4.33"
+      ],
+      "pdf_pages": [
+        90,
+        91,
+        92
+      ],
+      "printed_pages": [
+        84,
+        85,
+        86
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04/models.py",
+          "line": 86,
+          "anchor": "def multiplier_update(multiplier, residual, old_mu):"
+        },
+        {
+          "path": "chapters/ch04_adaptation/instance.py",
+          "line": 26,
+          "anchor": "def quadrature(n):"
+        },
+        {
+          "path": "chapters/ch04_completion/deep_uzawa.py",
+          "line": 16,
+          "anchor": "def modified_loss(q, u, z, problem):"
+        },
+        {
+          "path": "chapters/ch04_delivery/hybrids.py",
+          "line": 88,
+          "anchor": "def uzawa_run(seed):"
+        },
+        {
+          "path": "chapters/ch04_depth/training.py",
+          "line": 221,
+          "anchor": "def train_uzawa(config, out):"
+        }
+      ]
+    },
+    {
+      "subsection": "4.5.2",
+      "section": "4.5.2: Neural-Network-Enhanced Numerical Optimization Methods, p. 86-88",
+      "coverage": "implemented in declared finite dimensional family",
+      "source_paths": [
+        "chapters/ch04_completion/ismo.py",
+        "chapters/ch04_delivery/hybrids.py",
+        "chapters/ch04_adaptation/operator_models.py",
+        "chapters/ch04_delivery/operators.py",
+        "chapters/ch04_delivery/assessment.py"
+      ],
+      "implementation": "ISMO implements train-optimize-true-model-enrich rounds; RB-DINO trains the physical derivative map on its declared normalized 17-mode family; operator-assisted online optimization rechecks the true objective and gradient.",
+      "boundary": "ISMO performs train-optimize-true-model-enrich iterations. RB-DINO uses the normalized 17-mode derivative map. Random directional derivative identities require the stated probe covariance; no general function-space derivative convergence is claimed.",
+      "equations": [
+        "4.34",
+        "4.35",
+        "4.36",
+        "4.37",
+        "4.38",
+        "4.39",
+        "4.40"
+      ],
+      "pdf_pages": [
+        92,
+        93,
+        94
+      ],
+      "printed_pages": [
+        86,
+        87,
+        88
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04_completion/ismo.py",
+          "line": 19,
+          "anchor": "class Surrogate(nn.Module):"
+        },
+        {
+          "path": "chapters/ch04_delivery/hybrids.py",
+          "line": 26,
+          "anchor": "def identity():"
+        },
+        {
+          "path": "chapters/ch04_adaptation/operator_models.py",
+          "line": 75,
+          "anchor": "class RBDINO(nn.Module):"
+        },
+        {
+          "path": "chapters/ch04_delivery/operators.py",
+          "line": 23,
+          "anchor": "def identity():"
+        },
+        {
+          "path": "chapters/ch04_delivery/assessment.py",
+          "line": 106,
+          "anchor": "def online(model, entry, f, yd):"
+        }
+      ]
+    },
+    {
+      "subsection": "4.5.3",
+      "section": "4.5.3: Hybrid PDE-Neural Modeling Methods, p. 88-92",
+      "coverage": "retained core / experimental extension",
+      "source_paths": [
+        "chapters/ch04_completion/fem_nn.py",
+        "chapters/ch04_depth/common.py",
+        "chapters/ch04_depth/training.py",
+        "chapters/ch04_temporal/temporal.py"
+      ],
+      "implementation": "Retained core: Differentiable elliptic FEM plus a learned additive source is implemented using exact discrete transpose solves. Separate depth runs train nonlinear hidden layers with sparse/noisy/regularized observations. Added representative: Added a one-dimensional semilinear P1 theta/Newton hybrid with fixed-quadrature discrete adjoint and reload diagnostics.",
+      "boundary": "The elliptic inverse examples remain retained. Temporal assembly, directional derivatives and temporal-order oracles are tested separately; formal temporal training accuracy and general constitutive/geometry coverage remain pending.",
+      "equations": [
+        "4.41",
+        "4.42",
+        "4.43",
+        "4.44",
+        "4.45",
+        "4.46",
+        "4.47",
+        "4.48",
+        "4.49",
+        "4.50"
+      ],
+      "pdf_pages": [
+        94,
+        95,
+        96,
+        97,
+        98
+      ],
+      "printed_pages": [
+        88,
+        89,
+        90,
+        91,
+        92
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04_completion/fem_nn.py",
+          "line": 20,
+          "anchor": "class SparseSolve(torch.autograd.Function):"
+        },
+        {
+          "path": "chapters/ch04_depth/common.py",
+          "line": 200,
+          "anchor": "class SparseSolve(torch.autograd.Function):"
+        },
+        {
+          "path": "chapters/ch04_depth/training.py",
+          "line": 53,
+          "anchor": "class InverseProblem:"
+        },
+        {
+          "path": "chapters/ch04_depth/training.py",
+          "line": 104,
+          "anchor": "def train_fem(config, out):"
+        }
+      ],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "4.6",
+      "section": "4.6: Discussion and Open Challenges, p. 92-93",
+      "coverage": "partial evidence trajectory derivative and cost comparison gaps",
+      "source_paths": [
+        "chapters/ch04_delivery/assessment.py",
+        "chapters/ch04_delivery/metrics.py",
+        "chapters/ch04_delivery/audit.py",
+        "chapters/ch04_depth/assessment.py"
+      ],
+      "implementation": "Held-out state/JVP and true reduced-gradient metrics, physical checks, online histories and independent reload audits document observed behavior and failure boundaries.",
+      "boundary": "Held-out state/JVP and true reduced-gradient metrics exist. Online histories record true objectives and true gradients, but not state/derivative/reduced-gradient surrogate errors throughout every optimization trajectory as in (4.51). Complete amortized-cost comparisons at matched feasibility/optimality are not established.",
+      "equations": [
+        "4.51"
+      ],
+      "pdf_pages": [
+        98,
+        99
+      ],
+      "printed_pages": [
+        92,
+        93
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch04_delivery/assessment.py",
+          "line": 179,
+          "anchor": "def assess_family(model, entry, data, out):"
+        },
+        {
+          "path": "chapters/ch04_delivery/assessment.py",
+          "line": 106,
+          "anchor": "def online(model, entry, f, yd):"
+        },
+        {
+          "path": "chapters/ch04_delivery/metrics.py",
+          "line": 11,
+          "anchor": "def control_metrics(f, yd, u, y_prediction=None, p_prediction=None):"
+        },
+        {
+          "path": "chapters/ch04_delivery/audit.py",
+          "line": 17,
+          "anchor": "def close(a, b):"
+        },
+        {
+          "path": "chapters/ch04_depth/assessment.py",
+          "line": 28,
+          "anchor": "def files_under(root, sub):"
+        }
+      ]
+    }
+  ]
+}

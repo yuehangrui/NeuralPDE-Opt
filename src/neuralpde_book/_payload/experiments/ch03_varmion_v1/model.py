@@ -1,7 +1,7 @@
-"""Book Eq. (3.33)-(3.35): a nonlinear c branch acts linearly on the load.
+"""Book Eqs. (3.47)-(3.49): the operator acts linearly on the encoded load.
 
 Book/code notation:
-Book (3.33)-(3.35): z_f=Phi^T*M*f, beta=K_theta(c)*z_f, y_theta=Phi*beta. Stored z/alpha arrays retain historical names; alpha here is a reduced output coefficient, not the control penalty of Chapters 4-5.
+Book (3.47)-(3.49): z_f=Phi^T*M*f, beta=K_theta(c)*z_f, y_theta=Phi*beta. Stored z/alpha arrays retain historical names; alpha here is a reduced output coefficient, not the control penalty of Chapters 4-5.
 """
 
 import numpy as np
@@ -31,8 +31,25 @@ class VariationalMap(nn.Module):
         x = ((c[:, ::4, ::4] - self.mean_c) / self.std_c).flatten(1)
         return self.k0 + 0.1 * self.branch(x).reshape(-1, self.rank, self.rank)
 
-    def forward(self, c, z):
-        return torch.einsum("bij,bj->bi", self.matrix(c), z)
+    def forward(self, c, z, z_q=None):
+        """Map separately encoded volume and boundary loads to coefficients.
+
+        ``z`` is the historical volume-source latent (``z_f``) and ``z_q`` is
+        the boundary-load latent.  Keeping the original parameter name also
+        preserves callers that use ``model(c, z=...)``. ``z_q=None`` preserves
+        the source-only API exactly; an explicit zero ``z_q`` has the same effect.
+        """
+        if z_q is None:
+            latent_load = z
+        else:
+            if (not isinstance(z, torch.Tensor) or not isinstance(z_q, torch.Tensor)
+                    or z.ndim != 2 or z_q.shape != z.shape
+                    or z_q.device != z.device or z_q.dtype != z.dtype
+                    or not z.is_floating_point() or not torch.isfinite(z).all()
+                    or not torch.isfinite(z_q).all()):
+                raise ValueError("Volume and boundary latent loads must have matching shape/device/dtype")
+            latent_load = z + z_q
+        return torch.einsum("bij,bj->bi", self.matrix(c), latent_load)
 
 
 class UnstructuredMap(nn.Module):
@@ -50,7 +67,16 @@ class UnstructuredMap(nn.Module):
         layers.append(nn.Linear(size, rank))
         self.network = nn.Sequential(*layers)
 
-    def forward(self, c, z):
+    def forward(self, c, z, z_q=None):
+        """Unstructured baseline; combine load encodings before its nonlinear map."""
+        if z_q is not None:
+            if (not isinstance(z, torch.Tensor) or not isinstance(z_q, torch.Tensor)
+                    or z.ndim != 2 or z_q.shape != z.shape
+                    or z_q.device != z.device or z_q.dtype != z.dtype
+                    or not z.is_floating_point() or not torch.isfinite(z).all()
+                    or not torch.isfinite(z_q).all()):
+                raise ValueError("Volume and boundary latent loads must have matching shape/device/dtype")
+            z = z + z_q
         x = ((c[:, ::4, ::4] - self.mean_c) / self.std_c).flatten(1)
         return z @ self.k0.T + 0.1 * self.network(torch.cat([x, z], dim=1))
 

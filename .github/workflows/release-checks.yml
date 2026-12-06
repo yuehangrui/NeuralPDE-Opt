@@ -1,0 +1,102 @@
+name: Release source and installed launchers
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packaging:
+    name: ${{ matrix.os }} Python ${{ matrix.python }} launcher only
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.11'
+          - os: ubuntu-latest
+            python: '3.12'
+          - os: windows-latest
+            python: '3.12'
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install exact build tools and launcher-test runner
+        run: python -m pip install -r requirements-build.txt -r requirements-test.txt
+      - name: Test release gates with negative fixtures
+        run: python -B -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Download exact offline child tools and their dependencies
+        run: python -m pip download --only-binary=:all: -r requirements-build.txt -r requirements-test.txt --dest "$RUNNER_TEMP/launcher-tool-wheelhouse"
+      - name: Check source hygiene, legal metadata and native suite inventory
+        run: python -B scripts/check_release.py --json "$RUNNER_TEMP/source-preflight.json"
+      - name: Freeze deterministic build timestamp
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      - name: Build source distribution, then wheel from that source distribution
+        run: python -m build --no-isolation
+      - name: Inspect both archives and verify complete source bytes
+        run: python -B scripts/check_release.py --dist dist/*.whl --dist dist/*.tar.gz --json "$RUNNER_TEMP/distribution-preflight.json"
+      - name: Install both formats outside checkout and run launcher checks normally and optimized
+        run: python -B scripts/test_distributions.py --tool-wheelhouse "$RUNNER_TEMP/launcher-tool-wheelhouse" --report-dir "$RUNNER_TEMP/installed-checks"
+      - name: Record resolved tools
+        if: always()
+        run: python -m pip freeze > "$RUNNER_TEMP/build-tools.txt"
+      - name: Retain build and launcher evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: launcher-${{ matrix.os }}-py${{ matrix.python }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            dist/
+            ${{ runner.temp }}/source-preflight.json
+            ${{ runner.temp }}/distribution-preflight.json
+            ${{ runner.temp }}/build-tools.txt
+            ${{ runner.temp }}/installed-checks/
+
+  dependency-audit:
+    name: Supported CPU environment advisory audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the supported CPU graph and audit/build tools
+        run: python -m pip install -r requirements-supported-cpu.txt -r requirements-build.txt -r requirements-test.txt -r requirements-audit.txt
+      - name: Audit the actual installed CPU runtime and release tools
+        # OSV accepts the installed local CPU version; do not resolve a generic
+        # CUDA dependency graph or silently skip distributions missing on PyPI.
+        run: python -m pip_audit --local --strict --vulnerability-service osv --format json --output "${{ runner.temp }}/dependency-audit.json"
+      - name: Record audit tools
+        if: always()
+        run: python -m pip freeze > "${{ runner.temp }}/audit-tools.txt"
+      - name: Retain advisory evidence even when the audit fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: supported-cpu-dependency-audit
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/dependency-audit.json
+            ${{ runner.temp }}/audit-tools.txt

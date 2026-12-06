@@ -1,0 +1,31 @@
+{
+  "chapter": "5; sparse distributed elliptic control, Remark 5.1 and equations (5.5)-(5.7), (5.12)",
+  "implementation": "New standalone one-dimensional example in the completion tree; no third-party code, meshes, data or weights copied.",
+  "reused_project_code": [
+    "chapters/ch05/problem.py:prox_l1_box (exact scalar box/L1 proximal primitive)"
+  ],
+  "literature": [
+    {
+      "title": "Elliptic optimal control problems with L1-control cost and applications for the placement of control devices",
+      "author": "Georg Stadler",
+      "year": 2009,
+      "doi": "10.1007/s10589-007-9150-9",
+      "use": "Control-sparsity optimality conditions and mathematical background; no text or code copied."
+    },
+    {
+      "url": "https://github.com/milzj/sNewton4PDEOpt",
+      "license_observed": "GPL-3.0",
+      "use": "Research comparator only; no implementation incorporated. This module uses its own FD proximal gradient."
+    },
+    {
+      "doi": "10.1137/23M1566935",
+      "arxiv": "2302.08309",
+      "url": "https://github.com/yuehangrui/ADMM_PINNs",
+      "license_observed": "No license listed at inspected repository root",
+      "use": "Related neural sparse-control literature only. No code incorporated; this is not a reproduction of its parabolic ADMM experiment."
+    }
+  ],
+  "training": "Trainable sine hidden weights, biases and readout for q=p/alpha, constrained by endpoint subtraction; squared reduced discrete Green integral residual; no reference optimum labels.",
+  "evaluation": "Independent SciPy tridiagonal PDE recovery and per-mesh classical proximal-gradient reference; unit-test split-variable QP comparator.",
+  "execution_policy": "All project imports, numeric tests, training and inference are run on the designated server by the coordinating agent. Local activity is limited to source/documentation and static AST/hash inspection."
+}

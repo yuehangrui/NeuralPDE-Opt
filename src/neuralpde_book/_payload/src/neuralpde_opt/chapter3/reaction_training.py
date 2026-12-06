@@ -203,10 +203,12 @@ def best_payload(state):
 
 
 def load_model(output, device="cpu"):
+    from book_checkpoint_compat import require_identity
     output = Path(output)
     ck = torch.load(output / "best.pt", map_location="cpu", weights_only=True)
-    if ck.get("schema_version") != SCHEMA or ck["identity"]["sources"] != source_identity():
-        raise ValueError("Checkpoint source/schema mismatch")
+    if ck.get("schema_version") != SCHEMA:
+        raise ValueError("Checkpoint schema mismatch")
+    require_identity(ck["identity"].get("sources"), source_identity(), "ch03-baseline", output / "best.pt")
     if (output / "manifest.json").exists():
         manifest = json.loads((output / "manifest.json").read_text())
         if manifest["best.pt"] != t.sha256(output / "best.pt"):

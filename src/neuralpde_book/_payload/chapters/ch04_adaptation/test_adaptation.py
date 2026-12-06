@@ -1,10 +1,11 @@
 """Numerical regression tests for the actual port failure modes."""
 import unittest
+import hashlib
 import numpy as np
 import torch
 from scipy import sparse
 from .instance import quadrature,EnrichedFields,weighted_loss,InstanceConfig
-from .operator_data import basis,generate,validate,EIGENVALUES
+from .operator_data import basis,generate,validate,data_identity,EIGENVALUES
 from .operator_models import MIMO,RBDINO
 from .discrete_derivatives import state,jacobian,jvp,reduced_gradient
 from chapters.ch04.models import laplace
@@ -66,6 +67,80 @@ class AdaptationTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate(a,a)
         b['u'][0,0]+=1
         with self.assertRaises(ValueError):validate(a,b)
+
+    def test_complete_data_schema_rejected(self):
+        a,b=generate('train',3),generate('validation',3)
+        for key in ('f','yd','rhs','state','y','u','p'):
+            mutations = [
+                None,
+                b[key][:,:-1],
+                b[key][:1],
+                b[key][None],
+                b[key].astype(complex),
+                b[key].astype(str),
+                np.zeros_like(b[key],dtype='timedelta64[s]'),
+            ]
+            for bad in (np.nan,np.inf,-np.inf):
+                value=b[key].copy();value[0,0]=bad;mutations.append(value)
+            for value in mutations:
+                with self.subTest(field=key,shape=None if value is None else value.shape):
+                    broken={k:v.copy() for k,v in b.items()}
+                    if value is None:del broken[key]
+                    else:broken[key]=value
+                    with self.assertRaises(ValueError):validate(a,broken)
+
+    def test_state_and_each_kkt_label_mutation_rejected(self):
+        a,b=generate('train',3),generate('validation',3)
+        for key in ('state','y','u','p'):
+            with self.subTest(field=key):
+                broken={k:v.copy() for k,v in b.items()}
+                broken[key]*=100
+                with self.assertRaises(ValueError):validate(a,broken)
+
+    def test_ids_and_duplicate_input_rows_rejected(self):
+        a,b=generate('train',3),generate('validation',3)
+        for ids in (None,b['ids'][:,None],b['ids'][:1],np.array([],dtype=str),
+                    np.array([1,2,3]),np.array(['a','','c']),np.array(['a','  ','c']),
+                    np.array(['a','a','c'])):
+            with self.subTest(ids=ids):
+                broken={k:v.copy() for k,v in b.items()}
+                if ids is None:del broken['ids']
+                else:broken['ids']=ids
+                with self.assertRaises(ValueError):validate(a,broken)
+        for across_splits in (False,True):
+            broken={k:v.copy() for k,v in b.items()}
+            for key in ('f','yd','rhs','state','y','u','p'):
+                broken[key][1]=a[key][0] if across_splits else broken[key][0]
+            with self.assertRaises(ValueError):validate(a,broken)
+        # Row identity and id uniqueness are independent checks.
+        broken={k:v.copy() for k,v in b.items()};broken['ids'][0]=a['ids'][0]
+        with self.assertRaises(ValueError):validate(a,broken)
+        # Dtype/signed-zero changes do not make an identical input independent.
+        zero={key:np.zeros((1,17)) for key in ('f','yd','rhs','state','y','u','p')}
+        zero['ids']=np.array(['train:zero'])
+        negative_zero={key:-value for key,value in zero.items() if key!='ids'}
+        negative_zero['ids']=np.array(['validation:zero'])
+        with self.assertRaises(ValueError):validate(zero,negative_zero)
+        integer_zero={key:value.astype(int) for key,value in zero.items() if key!='ids'}
+        integer_zero['ids']=np.array(['validation:integer-zero'])
+        with self.assertRaises(ValueError):validate(zero,integer_zero)
+
+    def test_input_hash_compatibility_and_full_label_identity(self):
+        a,b=generate('train',3),generate('validation',3)
+        legacy={name:[hashlib.sha256(np.concatenate([split[k][i] for k in ('f','yd','rhs')]).tobytes()).hexdigest()
+                      for i in range(3)] for name,split in (('train',a),('validation',b))}
+        self.assertEqual(validate(a,b),legacy)
+        identity=data_identity(a,b)
+        self.assertEqual(identity,data_identity(a,b))
+        # A roundoff-scale label change is admissible but must change full identity.
+        b['state'][0,0]+=1e-15
+        self.assertEqual(validate(a,b),legacy)
+        changed=data_identity(a,b)
+        self.assertEqual(changed['train'],identity['train'])
+        self.assertNotEqual(changed['validation'],identity['validation'])
+        b['ids'][0]='renamed'
+        self.assertEqual(validate(a,b),legacy)
+        self.assertNotEqual(data_identity(a,b)['validation'],changed['validation'])
 
     def test_mimo_boundary_and_scaling(self):
         m=MIMO(sensors=5,width=8,latent=4,modes=3).double()

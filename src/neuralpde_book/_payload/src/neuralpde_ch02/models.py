@@ -8,21 +8,47 @@ import torch
 from torch import nn
 
 
+def _gradient_result(y, x):
+    """Return a spatial derivative and whether its zero graph needed repair."""
+    if not x.requires_grad:
+        raise ValueError('Spatial coordinates must require gradients')
+    # Keep the ordinary nonlinear autograd path unchanged. Constant fields or
+    # derivatives may have no spatial graph; their derivative is zero, while
+    # the zero-valued connection to y retains trainable constant parameters.
+    if not y.requires_grad:
+        return x * 0 + y.sum() * 0, True
+    derivative = torch.autograd.grad(
+        y, x, torch.ones_like(y), create_graph=True, allow_unused=True,
+    )[0]
+    if derivative is None:
+        return x * 0 + y.sum() * 0, True
+    if not derivative.requires_grad:
+        return derivative + x * 0 + y.sum() * 0, True
+    return derivative, False
+
+
 def gradient(y, x):
     """Spatial gradient of a pointwise scalar field: (N, 1) -> (N, dim).
 
     The batch samples must be independent, as in CoordinateMLP. This computes
     derivatives with respect to x, not parameter gradients with respect to theta.
+    Constant spatial derivatives keep a zero-valued parameter connection.
     """
-    return torch.autograd.grad(y, x, torch.ones_like(y), create_graph=True)[0]
+    return _gradient_result(y, x)[0]
 
 
 def laplacian(y, x):
     """Return Delta y with shape (N, 1); retain the graph for training."""
-    grad_y = gradient(y, x)
-    return sum(torch.autograd.grad(grad_y[:, i:i+1], x, torch.ones_like(grad_y[:, i:i+1]),
-                                  create_graph=True, retain_graph=True)[0][:, i:i+1]
-               for i in range(x.shape[1]))
+    grad_y, repaired = _gradient_result(y, x)
+    terms = []
+    for i in range(x.shape[1]):
+        second, constant = _gradient_result(grad_y[:, i:i+1], x)
+        repaired = repaired or constant
+        terms.append(second[:, i:i+1])
+    result = sum(terms)
+    # A constant offset can disappear from the first derivative entirely.
+    # Preserve its zero parameter derivative only on the degenerate path.
+    return result + y.sum() * 0 if repaired else result
 
 
 class CoordinateMLP(nn.Module):

@@ -1,0 +1,9 @@
+# Exact release-tool versions; isolated from the archival scientific environment.
+# These pins cover the build frontend/backend, not a complete transitive lock.
+pip==26.3
+build==1.6.1
+setuptools==84.2.1
+wheel==0.48.0
+packaging==26.4
+pyproject_hooks==1.2.0
+colorama==0.4.6; sys_platform == "win32"

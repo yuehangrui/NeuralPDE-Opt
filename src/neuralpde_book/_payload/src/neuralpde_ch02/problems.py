@@ -1,4 +1,4 @@
-"""Book (2.10): -Delta y = f in Omega, y = g on the boundary.
+"""Current manuscript (2.11): -Delta y = f in Omega, y = g on the boundary.
 
 The 1D benchmark has g(0)=0 and g(1)=1; the 2D benchmark has g=0.
 Exact y and grad(y) are for validation. Training uses f, the boundary lift G,

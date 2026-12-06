@@ -22,7 +22,7 @@ from chapters.ch04_completion.common import SpectralProblem, quadrature
 from chapters.ch04_completion.ismo import Surrogate
 from . import operators, hybrids
 from .frozen_jobs import write
-from .protocol import verify_freeze, load_holdout, sha
+from .protocol import verify_freeze, load_holdout, sha, verify_entry
 from .metrics import control_metrics, state_metrics, aggregate
 
 
@@ -42,7 +42,37 @@ class CoefficientField(nn.Module):
         return tuple(None if a is None else (b @ a)[:, None] for a in (self.y, self.u, self.p))
 
 
+def assessment_context(root):
+    """Return the identity of every input used by a resumable assessment row.
+
+    A checkpoint hash alone does not identify the held-out data, selection
+    freeze, or evaluator implementation.  Keep this contract explicit so a
+    resumed row can only be reused under the same assessment inputs.
+    """
+    root = Path(root)
+    here = Path(__file__).resolve()
+    payload = here.parents[2]
+    source_dirs = (
+        payload / "chapters/ch04",
+        payload / "chapters/ch04_adaptation",
+        payload / "chapters/ch04_completion",
+        payload / "chapters/ch04_delivery",
+    )
+    names = {"book_checkpoint_compat.py": payload / "book_checkpoint_compat.py"}
+    for directory in source_dirs:
+        for path in directory.rglob("*.py"):
+            names[path.relative_to(payload).as_posix()] = path
+    return dict(
+        schema="ch04-assessment-cache-v1",
+        selection_sha256=sha(root / "SELECTION_FROZEN.json"),
+        heldout_sha256=sha(root / "heldout/problems.npz"),
+        heldout_manifest_sha256=sha(root / "heldout/manifest.json"),
+        evaluation_source_sha256={name: sha(path) for name, path in sorted(names.items())},
+    )
+
+
 def load_model(entry, device):
+    verify_entry(entry)
     kind = entry["kind"]
     path = entry["checkpoint"]
     if kind == "pinn":
@@ -353,6 +383,7 @@ def run(root, device="cuda", resume=False):
     assessment.mkdir(exist_ok=resume)
     torch.set_num_threads(2)
     started = time.perf_counter()
+    context = assessment_context(root)
     references = [Reference(Problem(), n, 4) for n in (128, 256)]
     write(assessment / "reference.json", {str(r.n): r.report() for r in references})
     rows = []
@@ -371,8 +402,13 @@ def run(root, device="cuda", resume=False):
         out = assessment / entry["key"]
         if resume and (out / "metrics.json").is_file():
             row = json.loads((out / "metrics.json").read_text())
-            if row["sha256"] != entry["sha256"] or row["key"] != entry["key"]:
-                raise ValueError("resume identity mismatch")
+            for key in ("key", "method", "seed", "variant", "kind", "track", "sha256"):
+                if row.get(key) != entry.get(key):
+                    raise ValueError("resume assessment identity mismatch: " + key)
+            if row.get("assessment_context") != context:
+                raise ValueError(
+                    "resume assessment identity mismatch: remove stale entry and recompute"
+                )
             rows.append(row)
             continue
         out.mkdir(exist_ok=resume)
@@ -380,6 +416,7 @@ def run(root, device="cuda", resume=False):
         model = load_model(entry, device)
         row = dict(
             **entry,
+            assessment_context=context,
             test_role=(
                 "fresh held-out problems"
                 if entry["track"] == "problem_family"
@@ -420,6 +457,7 @@ def run(root, device="cuda", resume=False):
         "All selected variants evaluated without model updates.\n"
     )
     return rows
+
 
 
 if __name__ == "__main__":

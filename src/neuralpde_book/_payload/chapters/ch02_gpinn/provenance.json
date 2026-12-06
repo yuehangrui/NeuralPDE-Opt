@@ -1,0 +1,14 @@
+{
+  "schema": "ch02-gpinn-provenance-v1",
+  "implementation": "Independently authored fixed-grid gPINN representative built on the companion's 1-D Poisson problem and hard-boundary coordinate MLP.",
+  "references": [
+    {
+      "citation": "Yu et al., Gradient-enhanced physics-informed neural networks for forward and inverse PDE problems, Computer Methods in Applied Mechanics and Engineering (2022).",
+      "doi": "10.1016/j.cma.2022.114823",
+      "paper": "https://arxiv.org/abs/2111.02801",
+      "relationship": "Scientific background for adding the spatial gradient of the PDE residual to the PINN loss. No code, data, weights or figures are copied."
+    }
+  ],
+  "method_boundary": "Fixed collocation and one manufactured 1-D Poisson problem; this is not RAR, importance sampling, a reproduction of the cited paper, or a universal accuracy claim.",
+  "reuse_limits": "No third-party code, datasets, pretrained weights or figures are incorporated."
+}

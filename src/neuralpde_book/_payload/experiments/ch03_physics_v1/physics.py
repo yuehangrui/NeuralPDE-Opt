@@ -142,10 +142,28 @@ class TorchP1:
         weights = self.load[self.ii]
         return torch.sqrt((residual.square() / weights).sum(1) / weights.sum())
 
+    def weak_residual_loss(self, y, local_matrix):
+        """Relative squared lumped L2-dual norm of the interior P1 weak residual."""
+        weights = self.load[self.ii]
+        if weights.numel() == 0 or not torch.isfinite(weights).all() or torch.any(weights <= 0):
+            raise ValueError("Weak-residual loss needs positive interior lumped masses")
+        residual = self.residual(y, local_matrix)
+        # The experiment fixes f=1, so the assembled reference load equals
+        # the lumped P1 mass vector stored in self.load.
+        reference_norm2 = (weights.square() / weights).sum()
+        return (residual.square() / weights).sum(1) / reference_norm2
+
 
 def objective(
-    prediction, target, label_mask, local_matrix, kernel, physics_weight, label_count, total_count
+    prediction, target, label_mask, local_matrix, kernel, physics_weight, label_count, total_count,
+    residual_weight=0.0, *, return_residual=False,
 ):
+    """Supervised/energy loss with an optional lumped L2-dual residual.
+
+    The historical call returns ``(total, data, energy)``. Set
+    ``return_residual=True`` to append the separately measured residual term.
+    With zero residual weight the original total expression is used exactly.
+    """
     # Unbiased per-batch estimator of mean loss over the prescribed labeled subset.
     data = prediction.sum() * 0
     if label_count:
@@ -162,4 +180,14 @@ def objective(
         if physics_weight
         else prediction.sum() * 0
     )
-    return data + physics_weight * energy, data, energy
+    residual = (
+        kernel.weak_residual_loss(prediction, local_matrix).mean()
+        if residual_weight
+        else prediction.sum() * 0
+    )
+    total = data + physics_weight * energy
+    if residual_weight:
+        total = total + residual_weight * residual
+    if return_residual:
+        return total, data, energy, residual
+    return total, data, energy

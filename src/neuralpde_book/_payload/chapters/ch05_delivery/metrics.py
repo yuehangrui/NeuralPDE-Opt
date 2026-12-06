@@ -1,7 +1,7 @@
 """Per-problem feasibility, optimality, objective, active-set and state diagnostics.
 
 Book/code notation:
-Book 5.5: projected optimality uses physical p. Feasible z, inner u, predicted state and true recovered state must not be silently interchanged in ADMM diagnostics.
+Book (5.12), Section 5.2.1: projected optimality uses physical p. Feasible z, inner u, predicted state and true recovered state must not be silently interchanged in ADMM diagnostics.
 """
 
 import numpy as np

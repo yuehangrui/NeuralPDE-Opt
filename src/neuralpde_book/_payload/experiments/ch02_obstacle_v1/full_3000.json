@@ -1,0 +1,60 @@
+{
+  "name": "ch02-obstacle-v1-full3000",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "taus": [
+    0.01
+  ],
+  "adam_steps": 5000,
+  "lbfgs_steps": 3000,
+  "lbfgs_block": 50,
+  "log_every": 500,
+  "learning_rate": 0.001,
+  "quadrature_order": 4,
+  "validation_order": 6,
+  "problems": {
+    "1": {
+      "width": 32,
+      "depth": 3,
+      "train_n": 64,
+      "validation_n": 193
+    },
+    "2": {
+      "width": 64,
+      "depth": 4,
+      "train_n": 16,
+      "validation_n": 49
+    }
+  },
+  "fem_levels": {
+    "1": [
+      64,
+      128,
+      256
+    ],
+    "2": [
+      32,
+      64,
+      128
+    ]
+  },
+  "reference_validation_n": {
+    "1": 257,
+    "2": 97
+  },
+  "acceptance": {
+    "l2_rel": 0.03,
+    "h1_semi_rel": 0.15,
+    "obstacle_violation_relative_max": 0.05,
+    "dual_violation_l2": 0.15,
+    "complementarity_relative_l2": 0.05,
+    "projected_residual_l2_tau_0.1": 0.1,
+    "boundary_max": 1e-12,
+    "quadrature_refinement_abs_change_l2_rel": 0.002,
+    "quadrature_refinement_abs_change_h1_semi_rel": 0.01,
+    "quadrature_refinement_abs_change_projected_residual_l2_tau_0.1": 0.01
+  }
+}

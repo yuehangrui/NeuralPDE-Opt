@@ -1,0 +1,80 @@
+{
+  "profile": "temporal-manufactured-v2",
+  "declared_utc_date": "2026-12-05",
+  "revision": 3,
+  "pretraining_revision": "Before any fresh training, the coarse n=5 operator study found q3 gradient error 1.5624488171629867e-6 against q7, above the unchanged 1e-6 threshold. Production training therefore uses q5; its error against q7 was 3.5390866327828516e-13. The q3 failure remains a reported sensitivity diagnostic. No accuracy threshold or held-out case changed.",
+  "training_revision": "The 200 fixed GD updates did not establish training convergence. Their checkpoints, traces and failed assessments are retained. This profile uses BFGS with Armijo c=1e-4 and halving, capped at 200 accepted updates and 20 trials per update, and stops only when training loss <=1e-9 AND adjoint gradient norm <=1e-7. No held-out metric selects weights or the stopping point. Original cases remain required diagnostics; the new low-amplitude slow-decay confirmation case is declared before any BFGS training.",
+  "training": {
+    "config": "scientific_config.json",
+    "epochs": 200,
+    "learning_rate": 1.0,
+    "optimizer": "bfgs-armijo",
+    "loss_tolerance": 1E-09,
+    "gradient_tolerance": 1E-07,
+    "max_backtracks": 20,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "evaluation": {
+    "n_elements": 32,
+    "time_steps": 64,
+    "quadrature_order": 7,
+    "norm_quadrature_order": 9
+  },
+  "cases": [
+    {
+      "name": "training_input_refined",
+      "amplitude": 1.0,
+      "decay_rate": 1.0,
+      "held_out": false
+    },
+    {
+      "name": "low_amplitude_fast_decay",
+      "amplitude": 0.5,
+      "decay_rate": 1.5,
+      "held_out": true
+    },
+    {
+      "name": "high_amplitude_slow_decay",
+      "amplitude": 1.5,
+      "decay_rate": 0.5,
+      "held_out": true
+    },
+    {
+      "name": "confirmatory_low_amplitude_slow_decay",
+      "amplitude": 0.75,
+      "decay_rate": 0.65,
+      "held_out": true,
+      "confirmatory": true
+    }
+  ],
+  "criteria": {
+    "space_time_relative_l2_max": 0.02,
+    "terminal_relative_l2_max": 0.02,
+    "closure_rms_max": 0.1,
+    "step_residual_norm_max": 1E-10
+  },
+  "operator_criteria": {
+    "linear_recurrence_max_abs": 1E-10,
+    "crank_nicolson_order_min": 1.8,
+    "backward_euler_order_min": 0.9,
+    "spatial_l2_order_min": 1.8,
+    "gradient_relative_l2_max": 1E-05,
+    "taylor_order_min": 1.8,
+    "quadrature_state_relative_l2_max": 1E-07,
+    "quadrature_gradient_relative_l2_max": 1E-06
+  },
+  "operator_quadrature": {
+    "diagnostic_order": 3,
+    "production_order": 5,
+    "reference_order": 7
+  },
+  "interpretation": "Finite-dimensional solver and gradient correctness plus manufactured forward prediction and transfer for these four prescribed inputs. Single-trajectory learning does not establish closure identifiability, and no global identifiability or generic nonlinear stability claim is made.",
+  "selection_rule": "Thresholds and held-out cases are fixed before fresh seeds 3,4,5. Every seed and every case must pass. Training budget changes may use training loss only; held-out errors cannot select weights, budgets, or thresholds. Failed runs remain evidence."
+}

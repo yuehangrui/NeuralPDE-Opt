@@ -13,7 +13,7 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 from ..mesh import make_mesh
 from .fields import cosine_series, spectral_weights
-from .reference import Solution
+from .reference import Solution, RELATIVE_NORM_FLOOR, finite_vector_norm
 
 SCHEMA = "ch03-reaction-v1"
 SPLIT_CODES = {"train": 731, "val": 947}
@@ -176,7 +176,10 @@ class ReactionFEM:
         local_y = y[self.mesh.elements]
         grad_y = np.einsum("ea,ead->ed", local_y, self.mesh.gradients)
         yq = np.einsum("ea,qa->eq", local_y, self.phi)
-        c, f = fields.reaction(self.points), fields.source(self.points)
+        c, f = np.asarray(fields.reaction(self.points)), np.asarray(fields.source(self.points))
+        if (c.shape != self.weights.shape or f.shape != c.shape
+                or not np.isfinite(c).all() or c.min() <= 0 or not np.isfinite(f).all()):
+            raise ValueError('Independent weak residual requires finite fields and positive reaction')
         local = self.epsilon * np.einsum(
             "ed,ead,e->ea", grad_y, self.mesh.gradients, self.mesh.determinants / 2
         )
@@ -189,7 +192,10 @@ class ReactionFEM:
             np.einsum("eq,eq,qa->ea", self.weights, f, self.phi).ravel(),
         )
         ii = self.mesh.interior
-        return float(np.linalg.norm(residual[ii]) / np.linalg.norm(load[ii]))
+        relative = finite_vector_norm(residual[ii])/max(finite_vector_norm(load[ii]), RELATIVE_NORM_FLOOR)
+        if not np.isfinite(relative):
+            raise ValueError('Relative weak residual is not representable in float64')
+        return float(relative)
 
 
 class ReactionManufactured:

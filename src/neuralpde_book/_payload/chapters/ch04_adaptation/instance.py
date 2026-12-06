@@ -5,7 +5,7 @@ not just the manufactured solution's frequencies. The old Tanh field remains.
 For residual E=-Delta(y)-u-f, this ALM multiplier tends to -p, NOT p.
 
 Book/code notation:
-Book 4.4.1 and (4.25)-(4.26): ALM uses multiplier for the state residual. The code penalty is mu*||r||^2, so book beta=2*mu and the multiplier update uses 2*mu*r.
+Book 4.5.1 and (4.32)-(4.33): ALM uses multiplier for the state residual. The code penalty is mu*||r||^2, so book beta=2*mu and the multiplier update uses 2*mu*r.
 """
 
 from dataclasses import dataclass, asdict
@@ -144,9 +144,12 @@ def source_identity():
 
 
 def load(path, device="cpu"):
+    from book_checkpoint_compat import require_identity
+
     ck = torch.load(path, weights_only=True, map_location="cpu")
-    if ck["source_identity"] != source_identity():
-        raise ValueError("source identity mismatch")
+    if ck.get("schema") != "ch04-adaptation-instance-v1":
+        raise ValueError("checkpoint schema mismatch")
+    require_identity(ck.get("source_identity"), source_identity(), "ch04-adapted-instance", path)
     cfg = InstanceConfig(**ck["config"])
     cfg.device = device
     model = build(cfg)

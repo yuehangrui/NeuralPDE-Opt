@@ -1,0 +1,169 @@
+"""Workspace source binding must ignore generated caches, not nested source.
+
+Import the package selected by the server's PYTHONPATH.  Fixtures are minimal
+independent workspaces under tmp_path; no packaged payload or checkout is
+modified.  This file was authored and read back without local test execution.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from neuralpde_book import workspace
+
+
+def _write(root: Path, relative_name: str, content: bytes) -> Path:
+    target = root / relative_name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(content)
+    return target
+
+
+@pytest.fixture
+def frozen_workspace(tmp_path):
+    root = tmp_path / "minimal-workspace"
+    root.mkdir()
+    # This data directory is part of the source tree, not root-level runtime.
+    sources = {
+        "src/example/operator.py": b"def apply(value):\n    return 2 * value\n",
+        "src/example/data/coefficients.py": b"COEFFICIENTS = (1, 2, 3)\n",
+    }
+    for name, content in sources.items():
+        _write(root, name, content)
+    manifest = {
+        "files": {
+            name: hashlib.sha256(content).hexdigest()
+            for name, content in sources.items()
+        }
+    }
+    manifest_bytes = (json.dumps(manifest, sort_keys=True) + "\n").encode("utf-8")
+    _write(root, "PAYLOAD_MANIFEST.json", manifest_bytes)
+    marker = {"payload_sha256": hashlib.sha256(manifest_bytes).hexdigest()}
+    _write(root, "WORKSPACE.json", json.dumps(marker).encode("utf-8"))
+    return root, manifest
+
+
+def _assert_generated_files_preserve_identity(root, manifest):
+    """Exercise both the scanner and public verifier against fixed source IDs."""
+    expected_names = set(manifest["files"])
+    actual_names = workspace._source_file_names(root)
+    try:
+        verified = workspace.verify(root)
+    except ValueError as error:
+        pytest.fail(
+            "generated runtime/cache files must not invalidate the frozen "
+            f"workspace: {error}; unexpectedly scanned="
+            f"{sorted(actual_names - expected_names)}",
+            pytrace=False,
+        )
+    assert actual_names == expected_names
+    assert verified == manifest
+
+
+def test_clean_minimal_workspace_binds_nested_data_source(frozen_workspace):
+    root, manifest = frozen_workspace
+    assert "src/example/data/coefficients.py" in manifest["files"]
+    _assert_generated_files_preserve_identity(root, manifest)
+
+
+@pytest.mark.parametrize(
+    "directory", ["data", "results", "logs", "reports", "verification", "development"]
+)
+def test_top_level_runtime_directories_do_not_change_source_identity(
+    frozen_workspace, directory
+):
+    root, manifest = frozen_workspace
+    assert workspace.verify(root) == manifest
+    _write(root, f"{directory}/nested/generated.py", b"RUNTIME_ONLY = True\n")
+    _write(root, f"{directory}/progress.json", b'{"completed": 1}\n')
+    _assert_generated_files_preserve_identity(root, manifest)
+
+
+@pytest.mark.parametrize(
+    "cache_directory",
+    [".pytest_cache", "src/example/deep/.pytest_cache"],
+    ids=["top-level-pytest-cache", "nested-pytest-cache"],
+)
+def test_pytest_cache_at_any_depth_does_not_change_source_identity(
+    frozen_workspace, cache_directory
+):
+    """Regression: cache entries currently produce an explicit assertion RED.
+
+    The clean verifier call first establishes a valid fixture.  Subsequent
+    rejection is converted to pytest.fail with the cache paths, so the two
+    intended RED cases diagnose cache classification rather than setup errors.
+    """
+    root, manifest = frozen_workspace
+    assert workspace.verify(root) == manifest
+    _write(root, f"{cache_directory}/v/cache/nodeids", b'["tests/test_example.py"]\n')
+    _write(root, f"{cache_directory}/README.md", b"Generated pytest cache.\n")
+    _assert_generated_files_preserve_identity(root, manifest)
+
+
+@pytest.mark.parametrize(
+    "cache_directory",
+    ["__pycache__", "src/example/deep/__pycache__"],
+    ids=["top-level-python-cache", "nested-python-cache"],
+)
+def test_python_cache_directories_at_any_depth_do_not_change_source_identity(
+    frozen_workspace, cache_directory
+):
+    root, manifest = frozen_workspace
+    assert workspace.verify(root) == manifest
+    # A suffix-free entry ensures the directory is excluded as a whole.
+    _write(root, f"{cache_directory}/generated-entry", b"temporary interpreter cache\n")
+    _write(root, f"{cache_directory}/operator.cpython-311.pyc", b"not-executed-bytecode")
+    _assert_generated_files_preserve_identity(root, manifest)
+
+
+@pytest.mark.parametrize(
+    "bytecode_path",
+    ["orphan.pyc", "src/example/deep/orphan.pyc"],
+    ids=["top-level-bytecode", "nested-bytecode"],
+)
+def test_pyc_files_at_any_depth_do_not_change_source_identity(
+    frozen_workspace, bytecode_path
+):
+    root, manifest = frozen_workspace
+    assert workspace.verify(root) == manifest
+    _write(root, bytecode_path, b"generated bytecode outside a cache directory")
+    _assert_generated_files_preserve_identity(root, manifest)
+
+
+@pytest.mark.parametrize(
+    "source_path",
+    ["src/example/operator.py", "src/example/data/coefficients.py"],
+    ids=["ordinary-source", "nested-data-source"],
+)
+def test_changing_listed_source_is_rejected_including_nested_data(
+    frozen_workspace, source_path
+):
+    root, manifest = frozen_workspace
+    assert workspace.verify(root) == manifest
+    _write(root, source_path, b"TAMPERED_SOURCE = True\n")
+    with pytest.raises(ValueError) as caught:
+        workspace.verify(root)
+    assert "Source identity mismatch:" in str(caught.value)
+    assert source_path in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    "source_path",
+    ["src/example/unlisted.py", "src/example/data/unlisted.py"],
+    ids=["ordinary-source", "nested-data-source"],
+)
+def test_adding_unlisted_source_is_rejected_including_nested_data(
+    frozen_workspace, source_path
+):
+    root, manifest = frozen_workspace
+    assert workspace.verify(root) == manifest
+    _write(root, source_path, b"UNLISTED_SOURCE = True\n")
+    with pytest.raises(ValueError) as caught:
+        workspace.verify(root)
+    assert "Payload file set mismatch:" in str(caught.value)
+    assert "unlisted=" in str(caught.value)
+    assert source_path in str(caught.value)

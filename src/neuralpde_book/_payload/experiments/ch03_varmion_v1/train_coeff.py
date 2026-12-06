@@ -10,6 +10,7 @@ import torch
 from common import dump, save, verify
 from neuralpde_opt.chapter3.reaction_training import seed_everything
 from neuralpde_opt.chapter3.operator_training import capture_rng, restore_rng, _cpu_copy
+from neuralpde_opt.chapter3.checkpoint_artifacts import validate_run_artifacts
 
 
 def tensor_data(arrays, device):
@@ -43,6 +44,9 @@ def fit(
 
         if json.loads((path / "identity.json").read_text()) != identity:
             raise ValueError("Changed training identity")
+        if (path / 'COMPLETE').exists():
+            verify(path, 'COMPLETE')
+            return validate_run_artifacts(path, identity, config['epochs'], require_complete=True)
     else:
         path.mkdir(parents=True, exist_ok=False)
         dump(path / "identity.json", identity)
@@ -68,9 +72,10 @@ def fit(
         "parameter_count": sum(p.numel() for p in model.parameters()),
     }
     if resume:
-        state = torch.load(path / "last.pt", map_location="cpu", weights_only=True)
-        if state["identity"] != identity:
-            raise ValueError("Changed checkpoint")
+        state = validate_run_artifacts(path, identity, config['epochs'], repair=True,
+            save=save, dump=dump, model_template=model.state_dict(),
+            expected_steps=torch.load(path / 'last.pt', map_location='cpu', weights_only=True)['epoch']
+                           * math.ceil(len(arrays['train']['c']) / config['batch_size']))
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         schedule.load_state_dict(state["scheduler"])
@@ -151,6 +156,8 @@ def fit(
                 },
             )
             print("COEFFICIENT_PROGRESS", path.name, seed, epoch, val, flush=True)
+    validate_run_artifacts(path, identity, config['epochs'], state=state,
+                           expected_steps=state['epoch'] * math.ceil(count / config['batch_size']))
     if end < config["epochs"]:
         return state
     expected = config["epochs"] * math.ceil(count / config["batch_size"])

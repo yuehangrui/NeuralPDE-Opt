@@ -5,7 +5,7 @@ import numpy as np
 from chapters.ch05.common import Config as BaseConfig
 
 METHODS = ("osnn", "admm", "cnp", "mimo", "pdol", "iuzawa_f", "iuzawa_s")
-CORE = ("common.py", "data.py", "training.py")
+CORE = ("common.py", "data.py", "training.py", "queue.py")
 
 
 def sha(path):
@@ -55,6 +55,15 @@ class Config(BaseConfig):
             if type(getattr(self, k)) is not int or getattr(self, k) < 1:
                 raise ValueError(k)
         return self
+
+
+def validate_config_data(config, metadata):
+    """Reject labels from another declared problem before creating a run."""
+    config.validate()
+    if vars(config.problem()) != metadata["problem"] or config.grid != metadata["grid"]:
+        raise ValueError(
+            "This delivery requires the same declared problem and grid as its dataset."
+        )
 
 
 def configuration(method, seed, pilot=False):

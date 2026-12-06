@@ -1,14 +1,35 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "neuralpde-book"
-version = "1.0.1"
+dynamic = ["version"]
 description = "Standalone companion experiments for NeuralPDE-Opt, Chapters 2-5"
 readme = "README.md"
-requires-python = ">=3.10"
-dependencies = ["numpy>=1.24,<3", "scipy>=1.10,<2", "torch>=2.0,<3", "matplotlib>=3.7,<4"]
+requires-python = ">=3.11"
+authors = [{name = "NeuralPDE-Opt contributors"}]
+license = "MIT AND LGPL-2.1-only"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "src/neuralpde_book/_payload/third_party/ch03_upstream/deepxde/LICENSE", "src/neuralpde_book/_payload/third_party/ch03_upstream/galerkin-transformer/LICENSE"]
+keywords = ["partial differential equations", "PINN", "neural operators", "optimal control", "book companion"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = ["numpy>=2.1.2,<3", "scipy>=1.15.1,<2", "torch>=2.15,<2.16", "matplotlib>=3.10.1,<4", "threadpoolctl>=3.5,<4"]
+
+[project.urls]
+Repository = "https://github.com/yuehangrui/NeuralPDE-Opt"
+Issues = "https://github.com/yuehangrui/NeuralPDE-Opt/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=9.0.3,<10"]
 
 [project.scripts]
 neuralpde-book = "neuralpde_book.cli:main"
@@ -17,5 +38,14 @@ neuralpde-book = "neuralpde_book.cli:main"
 where = ["src"]
 include = ["neuralpde_book"]
 
+[tool.setuptools.dynamic]
+version = {attr = "neuralpde_book.__version__"}
+
+[tool.setuptools]
+include-package-data = true
+
 [tool.setuptools.package-data]
 neuralpde_book = ["_payload/**/*", "_payload/*"]
+
+[tool.setuptools.exclude-package-data]
+neuralpde_book = ["**/__pycache__/*", "**/.pytest_cache/*", "**/*.pyc", "**/*.pyo", "**/*.pt", "**/*.pth", "**/*.ckpt", "**/*.npz", "**/*.npy", "**/*.pkl", "**/*.pickle", "**/.env", "**/.env.*", "_payload/data/*", "_payload/data/**/*", "_payload/development/*", "_payload/development/**/*", "_payload/logs/*", "_payload/logs/**/*", "_payload/reports/*", "_payload/reports/**/*", "_payload/results/*", "_payload/results/**/*", "_payload/verification/*", "_payload/verification/**/*"]

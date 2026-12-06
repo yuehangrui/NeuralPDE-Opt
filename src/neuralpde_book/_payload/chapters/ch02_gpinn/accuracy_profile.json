@@ -1,0 +1,22 @@
+{
+  "profile": "ch02-poisson-accuracy-v1",
+  "declared_date": "2026-12-05",
+  "confirmation_seeds": [3, 4, 5],
+  "validation_orders": [256, 512],
+  "finite_difference_cells": [128, 256, 512],
+  "thresholds": {
+    "l2_relative": 0.01,
+    "h1_seminorm_relative": 0.01,
+    "strong_residual_relative": 0.01,
+    "boundary_max": 1e-12,
+    "refinement_delta_max": 1e-5,
+    "minimum_point_distance": 1e-14,
+    "fd_reference_l2_relative": 5e-6,
+    "fd_model_l2_relative": 0.01,
+    "fd_convergence_order_min": 1.9,
+    "fd_convergence_order_max": 2.1,
+    "stability_absolute_slack": 1e-8
+  },
+  "claim": "Per-seed accuracy for x+sin(pi*x) on [0,1]; no comparison or superiority gate.",
+  "book_basis": "Section 2.3.3, equations (2.20), (2.33); one percent is a declared engineering target, not a book-prescribed constant."
+}

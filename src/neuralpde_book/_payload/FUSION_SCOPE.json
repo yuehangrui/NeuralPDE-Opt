@@ -1,0 +1,237 @@
+{
+  "schema": "book-student-fusion-scope-v1",
+  "version": "1.1.0.dev2",
+  "book_sha256": "2c29ac1fc2b3329b843f697f06bb7a419c16a4a974d6b33704c12e407964d9cb",
+  "book_pdf_pages": 128,
+  "date": "2026-12-06",
+  "rows": [
+    {
+      "subsection": "2.3.2",
+      "source_paths": [
+        "chapters/ch02_adaptive/solver.py",
+        "chapters/ch02_gpinn/objective.py"
+      ],
+      "implementation": "Added one-dimensional paired RAR/fixed sampling and gPINN residual-gradient examples.",
+      "boundary": "Representative extensions; formal accuracy acceptance pending. Adaptive loss weighting and Nitsche remain absent.",
+      "inherited_core": {
+        "coverage": "partial",
+        "implementation": "Hard boundary lifting, smooth activations, coordinate scaling and Adam followed by L-BFGS are implemented with seed and optimizer journals.",
+        "boundary": "Hard lift, input scaling, smooth activation and Adam/L-BFGS. No gPINN/adaptive sampling/adaptive weights/Nitsche implementation."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "2.4.2",
+      "source_paths": [
+        "chapters/ch02_wan/core.py"
+      ],
+      "implementation": "Added a one-dimensional WAN with a trainable RBF test family and independent weak-quotient diagnostics.",
+      "boundary": "The finite-test VPINN remains the accepted baseline. WAN is an added representative; no uniform inf-sup or formal accuracy certificate is claimed.",
+      "inherited_core": {
+        "coverage": "representative norm aware variant",
+        "implementation": "The neural trial is paired with interior P1-hat test functions; a stiffness Gram solve measures the finite-test dual residual norm associated with (2.47).",
+        "boundary": "P1-hat finite test space and stiffness Gram dual norm (2.47). WAN (2.49)-(2.50) and a verified inf-sup certificate are absent."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "2.5",
+      "source_paths": [
+        "chapters/ch02_vi/core.py",
+        "chapters/ch02_vi/training.py"
+      ],
+      "implementation": "Added a separate one-dimensional obstacle/L1 proximal-residual representative with stable normalization and complete-run journals.",
+      "boundary": "The accepted 1D/2D obstacle Prox-PINN remains separate. New VI examples do not replace its models or audits. General gradient-constrained VIs remain absent; new-method scientific acceptance is pending.",
+      "inherited_core": {
+        "coverage": "obstacle variant implemented",
+        "implementation": "The supplement implements only a lower-obstacle strong pointwise Prox-PINN: min((y-psi)/tau,-Delta y-f), one-dimensional analytic contact, two-dimensional P1 obstacle reference, feasibility/complementarity, budget recovery and independent reload auditing.",
+        "boundary": "This is the normalized strong pointwise obstacle residual discussed after (2.53), not the abstract H1-metric proximal operator. General gradient-constrained or L1-type VIs and WAN are not implemented. Six final obstacle models and three tau follow-up models retain their separate historical records; they are not inserted into the original 18 Poisson runs or original 156-run whole-book count."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "2.6.1",
+      "source_paths": [
+        "chapters/ch02_structured/solver.py"
+      ],
+      "implementation": "Added one-dimensional XPINN/interface, multiscale-feature and state/flux mixed representatives.",
+      "boundary": "Restricted teaching examples: explicit features contain the manufactured exact solution and the extra neural component is amplitude limited. This is not evidence of general architecture superiority; formal acceptance pending.",
+      "inherited_core": {
+        "coverage": "not implemented optional extension",
+        "implementation": "The book's domain-decomposition, multiscale-feature and mixed-form extensions are explicitly indexed as implementation gaps.",
+        "boundary": "XPINN/interface residual, coordinate Fourier features and mixed neural flux solvers not implemented in Ch2. Later Fourier operator layers do not supply these experiments."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "2.6.3",
+      "source_paths": [
+        "chapters/ch02_structured/solver.py"
+      ],
+      "implementation": "Added clean/noisy observation training representatives with saved observations and checked optimizer journals.",
+      "boundary": "This is state fitting in the declared one-dimensional family. General inverse-coefficient identification and formal accuracy acceptance are not established.",
+      "inherited_core": {
+        "coverage": "not implemented optional extension",
+        "implementation": "Data-augmented and inverse-coefficient formulations are indexed as optional extensions; analytic/FEM fields in the present Chapter 2 are validation references.",
+        "boundary": "No noisy observations/inverse coefficient training in Ch2; analytic/FEM fields are used only for validation."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "3.4.1",
+      "source_paths": [
+        "experiments/ch03_strong_operator/strong_operator.py"
+      ],
+      "implementation": "Added an optional lumped L2-dual weak-residual term and a separate coordinate DeepONet strong-residual example.",
+      "boundary": "Default energy/data training and retained results are preserved. The weak norm is discrete lumped L2-dual for fixed f=1. The strong example uses a restricted continuous reaction family and remains pending scientific accuracy acceptance; it is not a replacement for the retained benchmark or purely label-free selection evidence.",
+      "inherited_core": {
+        "coverage": "Explicitly permitted energy route represented",
+        "implementation": "Fifteen runs compare five data/energy settings across three seeds. The book explicitly permits variational energy in place of strong residuals. Code uses E_h(y)=0.5*y^T A_h(c)y-b_h^T y and a physics contribution 2E_h, together with supervised error when labels are enabled. The shared saved-validation diagnostic computes same-discrete residual, energy-gap and boundary errors for all 54 direct models; high-fidelity label discretization defects are reported separately.",
+        "boundary": "Representative strong-residual formula (3.38), PI-DeepONet and purely label-free checkpoint selection have no separate formal case. energy_0 uses no training solution labels but does use validation solutions for selection. Raw energy, which may be negative, is not a residual norm or an error certificate; the residual-stability estimate cannot simply be applied to its value. Diagnostics use nodal P1 coefficient/source interpolation, rather than asserting that analytic-coefficient fine labels solve that coarse equation."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "3.4.3",
+      "source_paths": [
+        "experiments/ch03_varmion_v1/load_channels.py"
+      ],
+      "implementation": "Added optional natural-boundary latent channels and independent top-Neumann P1 load/reference assembly.",
+      "boundary": "Historical all-Dirichlet weights/bases have zero top trace and are not mixed-boundary trained models. Appropriate mixed-boundary bases/data/training remain separate work. Default None inputs preserve retained inference; general lifting, geometry and NODE-ONet remain absent.",
+      "inherited_core": {
+        "coverage": "Representative fixed-encoder/fixed-basis construction covered",
+        "implementation": "Six v1 and nine v2 runs. The prescribed encoder z_f=Phi^T M f, nonlinear coefficient branch beta=K_theta(c)z_f and output y=Phi beta instantiate (3.47)-(3.49) for homogeneous boundaries and q=0. The book expressly allows prescribed encoders and basis functions. Uncentered Phi preserves zero-source behavior and linearity in f. SPD/operator supervision is a documented project extension. Existing VarMiON representation, fixed/trainable blocks, operator-information budgets and structural diagnostics are consolidated without retraining.",
+        "boundary": "Neumann Q inputs, general boundary lifting and NODE-ONet are absent generalizations. A trainable trunk is not required by the current text. K_theta is inverse-like, not the PDE stiffness or an inverse-control problem. SPD does not certify inverse accuracy or a Krylov preconditioner. Only two v2 variants have three seeds; operator-supervised variants consume extra physics information. The fixed linear encoder and fixed POD basis remain an expressly permitted book case."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "4.5.3",
+      "source_paths": [
+        "chapters/ch04_temporal/temporal.py"
+      ],
+      "implementation": "Added a one-dimensional semilinear P1 theta/Newton hybrid with fixed-quadrature discrete adjoint and reload diagnostics. Adds BFGS/Armijo fitting with independent full-gradient, time/space and quadrature gates.",
+      "boundary": "The elliptic inverse examples remain retained. Temporal assembly, directional derivatives and temporal-order oracles are tested separately; formal temporal training accuracy and general constitutive/geometry coverage remain pending.",
+      "inherited_core": {
+        "coverage": "elliptic source identification implemented time dependent example absent",
+        "implementation": "Differentiable elliptic FEM plus a learned additive source is implemented using exact discrete transpose solves. Separate depth runs train nonlinear hidden layers with sparse/noisy/regularized observations.",
+        "boundary": "Learned additive elliptic source is a valid general hybrid-model special case. Sparse/noisy/regularized inverse experiments exist. The book's time-dependent theta/splitting model and general learned constitutive closure are not implemented."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "5.2.1",
+      "source_paths": [
+        "chapters/ch05_sparse/workflow.py"
+      ],
+      "implementation": "Added a one-dimensional L1-plus-box sparse-control solver with physical-adjoint shrinkage/projection, independent discrete QP and checked feasible-baseline diagnostics.",
+      "boundary": "The six accepted box-control workflows retain their source/data/results. Sparse control is additional representative source coverage with formal accuracy acceptance pending. TV and the separate pretrained-state/control-network route (5.13) remain absent. Physical p, q_scaled=p/alpha, ADMM lambda and observation dual q remain distinct.",
+      "inherited_core": {
+        "coverage": "implemented core with explicit optional gaps",
+        "implementation": "(5.1)-(5.4): Box control, physical state/adjoint, VI and pointwise projection; symmetric interior FD reference. (5.5)-(5.7): Exact scalar L1+box proximal helper and unit test only; no formal sparse-control or TV experiment. (5.8)-(5.9): OSNN learns state and scaled physical adjoint; projected control satisfies box constraints. (5.10)-(5.12): Projected KKT-FNO (historical ID mimo) and independently recovered physical-PDE optimality residual. (5.14)-(5.17): Control-split ADMM-PINN; inner u, feasible z and unscaled multiplier remain distinct, with reconstructible snapshot history. (5.18): PDOL with trained state/adjoint surrogates. Current book primal update contains an outer minus: code's positive old-u coefficient is correct. (5.19)-(5.20): Finite learned iUzawa unrolling with independent F layers versus tied S layers. Empirical surrogate diagnostics do not establish exact-adjoint or continuum convergence hypotheses.",
+        "boundary": "Six workflows times three seeds give 18 selected box-control models. L1-plus-box is only a scalar proximal helper/unit test, not a formal sparse/TV control experiment. The separate pretrained-state/control-network route (5.13) is not implemented. Physical adjoint p, code q_scaled=p/alpha, ADMM lambda and the book's observation dual q (historical code p_dual) remain distinct. Surrogate fixed-point checks are not exact-PDE or continuum convergence certificates."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "5.2.2",
+      "source_paths": [
+        "chapters/ch05_state_admm/algorithm.py",
+        "chapters/ch05_state_admm/models.py"
+      ],
+      "implementation": "Added explicit z-first state ADMM, exact-inner reference and neural-inner representative with separate primal/dual diagnostics.",
+      "boundary": "The accepted CNP and its f=0 state-cap results remain separate. Exact-inner tests do not certify neural-inner convergence; formal multi-seed accuracy and learned measure multipliers remain unestablished. Neural state inner optimization remains the accepted L-BFGS implementation. Incoming Gauss-Newton training/accuracy records do not apply.",
+      "inherited_core": {
+        "coverage": "partial cnp implemented other variants deferred",
+        "implementation": "(5.21)-(5.25): Independent discrete upper-state-cap QP reference checks feasibility, dual sign, stationarity and complementarity; no learned measure-valued multiplier representation. (5.29)-(5.30): CNP y=psi-(sqrt(psi)+D*N)^2; u=-Delta y for this f=0 example. Smooth feasible parameterization guarantees the cap and homogeneous boundary, not full continuum optimality.",
+        "boundary": "CNP has three selected models for its separate f=0 state-cap problem. State-splitting ADMM (5.26)-(5.28) and learned measure-valued multipliers are not implemented. A smooth feasible representation is not a full continuum optimality certificate, nor Chapter 5.4 obstacle control."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "5.3.1",
+      "source_paths": [
+        "chapters/ch05_interface/model.py",
+        "chapters/ch05_interface/problem.py"
+      ],
+      "implementation": "Added a one-dimensional piecewise-diffusion distributed-control problem with independent manufactured transmission data and soft/hard neural representations.",
+      "boundary": "Value and weighted-flux jumps are distinct. Hard value traces do not enforce flux; both are checked. General geometry, higher-dimensional interface control and formal multi-seed accuracy remain pending.",
+      "inherited_core": {
+        "coverage": "deferred",
+        "implementation": "Not implemented; the subsection is indexed to preserve the current book-to-code boundary without substituting another chapter's algorithm.",
+        "boundary": "No interface-control geometry, transmission reference or associated formal training."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "5.3.2",
+      "source_paths": [
+        "chapters/ch05_interface_control/model.py",
+        "chapters/ch05_interface/model.py"
+      ],
+      "implementation": "Added soft/hard distributed-interface representatives and a separate scalar control acting on the interface flux jump.",
+      "boundary": "The interface-control projection uses its derived trace/sign and differs from distributed control. The scalar H0 interface example does not certify higher-dimensional control; formal accuracy acceptance pending.",
+      "inherited_core": {
+        "coverage": "deferred",
+        "implementation": "Not implemented; the subsection is indexed to preserve the current book-to-code boundary without substituting another chapter's algorithm.",
+        "boundary": "No DCSNN soft interface, hard lifting/features or interface-control extension. The CNP boundary factor does not implement these algorithms."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "5.4.1",
+      "source_paths": [
+        "chapters/ch05_obstacle/core.py"
+      ],
+      "implementation": "Added a separate obstacle-governed optimal-control representative with a lower obstacle-QP reference.",
+      "boundary": "Chapter 2 forward obstacle solving remains distinct. The implemented case has zero lower obstacle, hard nonnegative state and box control; global outer optimality and formal multi-seed accuracy are not established.",
+      "inherited_core": {
+        "coverage": "deferred",
+        "implementation": "Not implemented; the subsection is indexed to preserve the current book-to-code boundary without substituting another chapter's algorithm.",
+        "boundary": "Chapter-2 forward obstacle Prox-PINN is not an implementation of Chapter-5 control governed by a VI."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "5.4.2",
+      "source_paths": [
+        "chapters/ch05_obstacle/cli.py",
+        "chapters/ch05_obstacle/core.py"
+      ],
+      "implementation": "Added the Moreau/value-function neural outer-control formulation and independently checked lower-state energy/VI diagnostics.",
+      "boundary": "Feasibility and lower-state consistency are checked independently. They do not establish outer nonconvex stationarity/global optimality or complete scientific acceptance.",
+      "inherited_core": {
+        "coverage": "deferred",
+        "implementation": "Not implemented; the subsection is indexed to preserve the current book-to-code boundary without substituting another chapter's algorithm.",
+        "boundary": "No neural bilevel control/VI-state optimization is currently implemented."
+      },
+      "formal_training_performed": false
+    },
+    {
+      "subsection": "5.4.3",
+      "source_paths": [
+        "chapters/ch05_obstacle/core.py",
+        "tests/test_ch05_obstacle_audit20261201.py"
+      ],
+      "implementation": "Added sequential S2-FOBA, an independent scalar-step oracle and fixed-control second-stage lower-state refinement.",
+      "boundary": "Step signs, new-state/control evaluation order and lower-problem gates are represented. No theorem-level convergence, outer optimality or formal multi-seed acceptance is claimed.",
+      "inherited_core": {
+        "coverage": "deferred",
+        "implementation": "Not implemented; the subsection is indexed to preserve the current book-to-code boundary without substituting another chapter's algorithm.",
+        "boundary": "No S2-FOBA, Moreau-envelope control training or supporting formal experiment is currently implemented."
+      },
+      "formal_training_performed": false
+    }
+  ],
+  "inherited_mainline_training_configurations": 156,
+  "new_extension_registered_cases": 69,
+  "new_formal_training_performed": false,
+  "note": "Source coverage and software verification are not new formal training or scientific accuracy acceptance. Original model/data/result identities remain attached to their historical runs.",
+  "dec05_merge": {
+    "base": "1.1.0.dev1",
+    "incoming_profile": "extension-book-validation-20261205",
+    "state_admm_optimizer": "lbfgs_strong_wolfe",
+    "excluded": "damped Gauss-Newton and its tuned runtime/old-result acceptance",
+    "new_formal_training_performed": false
+  }
+}

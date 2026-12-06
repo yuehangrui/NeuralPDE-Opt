@@ -4,7 +4,7 @@ This is a new reference adapter, not the legacy P1 FEM discretization.
 Controls and quadrature are interior-grid quantities. No artificial control BC.
 
 Book/code notation:
-Book (5.2)-(5.3): Grid.recover returns physical p and alpha*u+p. In PDOL, p_dual is an observation-space dual; applying the adjoint operator yields the PDE adjoint. The implemented primal step retains +u in its proximal numerator.
+Book (5.2)-(5.4): Grid.recover returns physical p and alpha*u+p. In PDOL (5.18), code p_dual is the book's observation-space q; applying the adjoint operator yields physical p. It is distinct from the code's scaled physical adjoint q_scaled=p/alpha. The primal step retains +u in its proximal numerator.
 """
 
 import numpy as np
@@ -71,7 +71,12 @@ class Grid:
         )
 
     def optimal_control(self, f, yd, problem, tol=1e-9, max_iter=4000):
-        """Projected gradient with known Lipschitz bound; fail closed on bad labels."""
+        """Projected gradient with at most max_iter updates; reject bad labels.
+
+        The legacy iterations field counts residual evaluations, including the
+        initial point; gradient_updates gives the actual number of updates.
+        The final allowed update receives its own convergence check.
+        """
         if tol <= 0 or max_iter < 1:
             raise ValueError("invalid reference stopping settings")
         f, yd = self.check(f), self.check(yd)
@@ -83,8 +88,18 @@ class Grid:
             y, p, control_gradient = self.recover(u, f, yd, problem.alpha)
             residual = self.norm(u - clip(-p / problem.alpha, problem.lower, problem.upper))
             if np.max(residual) <= tol:
-                return dict(u=u, y=y, p=p, iterations=k, projected_residual=residual)
+                return dict(
+                    u=u, y=y, p=p, iterations=k, gradient_updates=k - 1,
+                    projected_residual=residual,
+                )
             u = clip(u - step * control_gradient, problem.lower, problem.upper)
+        y, p, _ = self.recover(u, f, yd, problem.alpha)
+        residual = self.norm(u - clip(-p / problem.alpha, problem.lower, problem.upper))
+        if np.max(residual) <= tol:
+            return dict(
+                u=u, y=y, p=p, iterations=max_iter + 1, gradient_updates=max_iter,
+                projected_residual=residual,
+            )
         raise RuntimeError(f"reference unconverged: projected residual={np.max(residual):.3e}")
 
 

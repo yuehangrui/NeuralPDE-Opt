@@ -1,4 +1,4 @@
-"""Fixed HINTS blending and book Algorithm 2 with a residual safeguard.
+"""Historical HINTS kernel; use chapters/ch03/hybrid.py for Algorithm 3.1.
 
 Book/code notation:
 Book 3.5: a neural correction solves a residual equation. The retained public safeguarded solver is chapters/ch03/hybrid.py; this file preserves the historical mathematical kernel.

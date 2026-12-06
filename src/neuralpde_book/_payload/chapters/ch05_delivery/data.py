@@ -42,11 +42,19 @@ def inputs(coeff, n, problem=None):
     return result
 
 
-def make(split, count, n=32):
+def make(split, count, n=32, seed_sequence=None):
     if split not in ("train", "val", "test") or type(count) is not int or count < 1:
         raise ValueError("split/count")
     stream = {"train": 0, "val": 1, "test": 20261026}[split]
-    rng = np.random.default_rng(np.random.SeedSequence([20261025, 5051, stream]))
+    if seed_sequence is None:
+        seed_sequence = [20261025, 5051, stream]
+    if (
+        not isinstance(seed_sequence, (list, tuple))
+        or not seed_sequence
+        or any(type(value) is not int or value < 0 for value in seed_sequence)
+    ):
+        raise ValueError("seed sequence must contain nonnegative integers")
+    rng = np.random.default_rng(np.random.SeedSequence(seed_sequence))
     grid = Grid(n)
     b = basis(grid.points)
     coeff = {}
@@ -68,6 +76,7 @@ def make(split, count, n=32):
         iterations=ref["iterations"],
         max_projected_residual=float(np.max(ref["projected_residual"])),
     )
+
 
 
 def validate(data, n=32):

@@ -3,16 +3,8 @@
 import argparse, os, subprocess, sys, time, json
 from dataclasses import asdict
 from pathlib import Path
-from .common import METHODS, Config, configuration, write
+from .common import METHODS, Config, configuration, write, validate_config_data
 from .data import create_train_val
-
-
-def validate_config_data(config, metadata):
-    config.validate()
-    if vars(config.problem()) != metadata["problem"] or config.grid != metadata["grid"]:
-        raise ValueError(
-            "This delivery requires the same declared problem and grid as its dataset."
-        )
 
 
 def prepare(root, pilot=False, device="cuda"):

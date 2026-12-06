@@ -1,0 +1,368 @@
+{
+  "schema": "chapter5-current-manuscript-v1",
+  "chapter": "5",
+  "review_date": "2026-12-04",
+  "book_sha256": "2c29ac1fc2b3329b843f697f06bb7a419c16a4a974d6b33704c12e407964d9cb",
+  "book_pdf_pages": 128,
+  "legacy_mapping_sha256": "891e18b930bdd42b98e55ffeb349e54cafcfd6792501384b806aa5454896a592",
+  "note": "Current Chapter 5 leaf-section mapping from the verified 2026-11-30 manuscript. Historical training identities and results remain unchanged; this mapping does not certify new training or continuum guarantees. Fusion supplement: additional source coverage is explicitly separated from retained accepted experiments and pending formal scientific accuracy.",
+  "rows": [
+    {
+      "subsection": "5.1",
+      "section": "5.1: Introduction, p. 95-97",
+      "coverage": "explanatory",
+      "source_paths": [
+        "docs/CH05_READING_ZH.md",
+        "chapters/ch05/problem.py"
+      ],
+      "implementation": "The reading guide separates box-constrained control, state-cap CNP and deferred nonsmooth/interface/VI-control families.",
+      "boundary": "Table 5.1 surveys nonsmooth sources. Implemented Chapter-5 experiments cover constrained optimal control in Section 5.2, not every listed family.",
+      "equations": [
+        "Table 5.1"
+      ],
+      "pdf_pages": [
+        101,
+        102,
+        103
+      ],
+      "printed_pages": [
+        95,
+        96,
+        97
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch05/problem.py",
+          "line": 13,
+          "anchor": "def clip(x, lo, hi):"
+        }
+      ]
+    },
+    {
+      "subsection": "5.2.1",
+      "section": "5.2.1: Control-Constrained Optimal Control, p. 97-102",
+      "coverage": "retained core / experimental extension",
+      "source_paths": [
+        "chapters/ch05/problem.py",
+        "chapters/ch05/reference.py",
+        "chapters/ch05/test_ch05.py",
+        "chapters/ch05/models.py",
+        "chapters/ch05_delivery/training.py",
+        "chapters/ch05/operators.py",
+        "chapters/ch05_delivery/metrics.py",
+        "chapters/ch05/operator_blocks.py",
+        "chapters/ch05_sparse/workflow.py"
+      ],
+      "implementation": "Retained core: (5.1)-(5.4): Box control, physical state/adjoint, VI and pointwise projection; symmetric interior FD reference. (5.5)-(5.7): Exact scalar L1+box proximal helper and unit test only; no formal sparse-control or TV experiment. (5.8)-(5.9): OSNN learns state and scaled physical adjoint; projected control satisfies box constraints. (5.10)-(5.12): Projected KKT-FNO (historical ID mimo) and independently recovered physical-PDE optimality residual. (5.14)-(5.17): Control-split ADMM-PINN; inner u, feasible z and unscaled multiplier remain distinct, with reconstructible snapshot history. (5.18): PDOL with trained state/adjoint surrogates. Current book primal update contains an outer minus: code's positive old-u coefficient is correct. (5.19)-(5.20): Finite learned iUzawa unrolling with independent F layers versus tied S layers. Empirical surrogate diagnostics do not establish exact-adjoint or continuum convergence hypotheses. Added representative: Added a one-dimensional L1-plus-box sparse-control solver with physical-adjoint shrinkage/projection, independent discrete QP and checked feasible-baseline diagnostics.",
+      "boundary": "The six accepted box-control workflows retain their source/data/results. Sparse control is additional representative source coverage with formal accuracy acceptance pending. TV and the separate pretrained-state/control-network route (5.13) remain absent. Physical p, q_scaled=p/alpha, ADMM lambda and observation dual q remain distinct.",
+      "equations": [
+        "(5.1)-(5.4)",
+        "(5.5)-(5.7)",
+        "(5.8)-(5.9)",
+        "(5.10)-(5.12)",
+        "(5.13)",
+        "(5.14)-(5.17)",
+        "(5.18)",
+        "(5.19)-(5.20)"
+      ],
+      "pdf_pages": [
+        103,
+        104,
+        105,
+        106,
+        107,
+        108
+      ],
+      "printed_pages": [
+        97,
+        98,
+        99,
+        100,
+        101,
+        102
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch05/problem.py",
+          "line": 13,
+          "anchor": "def clip(x, lo, hi):"
+        },
+        {
+          "path": "chapters/ch05/reference.py",
+          "line": 15,
+          "anchor": "class Grid:"
+        },
+        {
+          "path": "chapters/ch05/problem.py",
+          "line": 53,
+          "anchor": "def prox_l1_box(v, threshold, lower, upper):"
+        },
+        {
+          "path": "chapters/ch05/test_ch05.py",
+          "line": 29,
+          "anchor": "def test_prox_l1_box_scalar_minimization(self):"
+        },
+        {
+          "path": "chapters/ch05/models.py",
+          "line": 38,
+          "anchor": "class Fields(nn.Module):"
+        },
+        {
+          "path": "chapters/ch05_delivery/training.py",
+          "line": 59,
+          "anchor": "def instance_loss(model, x, w, split_values=None, beta=None):"
+        },
+        {
+          "path": "chapters/ch05/operators.py",
+          "line": 13,
+          "anchor": "class Operators(nn.Module):"
+        },
+        {
+          "path": "chapters/ch05_delivery/metrics.py",
+          "line": 25,
+          "anchor": "def control(g, u, f, yd, reference, y_prediction=None, p_prediction=None):"
+        },
+        {
+          "path": "chapters/ch05/models.py",
+          "line": 64,
+          "anchor": "class SplitState:"
+        },
+        {
+          "path": "chapters/ch05_delivery/training.py",
+          "line": 89,
+          "anchor": "def train(c, out, data_root):"
+        },
+        {
+          "path": "chapters/ch05/reference.py",
+          "line": 106,
+          "anchor": "def primal_dual(state, adjoint, f, yd, problem, s_norm, max_iter=500, tol=1e-7):"
+        },
+        {
+          "path": "chapters/ch05/operator_blocks.py",
+          "line": 354,
+          "anchor": "class UzawaLayer(nn.Module):"
+        },
+        {
+          "path": "chapters/ch05/operator_blocks.py",
+          "line": 564,
+          "anchor": "class IUzawaNetF(_IUzawaNetBase):"
+        },
+        {
+          "path": "chapters/ch05/operator_blocks.py",
+          "line": 549,
+          "anchor": "class IUzawaNetS(_IUzawaNetBase):"
+        }
+      ],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "5.2.2",
+      "section": "5.2.2: State-Constrained Optimal Control, p. 102-105",
+      "coverage": "retained core / experimental extension",
+      "source_paths": [
+        "chapters/ch05_delivery/reference.py",
+        "chapters/ch05/models.py",
+        "chapters/ch05_delivery/training.py",
+        "chapters/ch05_state_admm/algorithm.py",
+        "chapters/ch05_state_admm/models.py"
+      ],
+      "implementation": "Retained core: (5.21)-(5.25): Independent discrete upper-state-cap QP reference checks feasibility, dual sign, stationarity and complementarity; no learned measure-valued multiplier representation. (5.29)-(5.30): CNP y=psi-(sqrt(psi)+D*N)^2; u=-Delta y for this f=0 example. Smooth feasible parameterization guarantees the cap and homogeneous boundary, not full continuum optimality. Added representative: Added explicit z-first state ADMM, exact-inner reference and neural-inner representative with separate primal/dual diagnostics.",
+      "boundary": "The accepted CNP and its f=0 state-cap results remain separate. Exact-inner tests do not certify neural-inner convergence; formal multi-seed accuracy and learned measure multipliers remain unestablished.",
+      "equations": [
+        "(5.21)-(5.25)",
+        "(5.26)-(5.28)",
+        "(5.29)-(5.30)"
+      ],
+      "pdf_pages": [
+        108,
+        109,
+        110,
+        111
+      ],
+      "printed_pages": [
+        102,
+        103,
+        104,
+        105
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch05_delivery/reference.py",
+          "line": 16,
+          "anchor": "def state_qp(n, cap=0.2, alpha=0.001, max_iter=150):"
+        },
+        {
+          "path": "chapters/ch05/models.py",
+          "line": 46,
+          "anchor": "def y(self, x):"
+        },
+        {
+          "path": "chapters/ch05_delivery/training.py",
+          "line": 59,
+          "anchor": "def instance_loss(model, x, w, split_values=None, beta=None):"
+        }
+      ],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "5.3.1",
+      "section": "5.3.1: Interface Problems and Model Setting, p. 106-107",
+      "coverage": "representative implementation / scientific acceptance pending",
+      "source_paths": [
+        "chapters/ch05_interface/model.py",
+        "chapters/ch05_interface/problem.py"
+      ],
+      "implementation": "Added a one-dimensional piecewise-diffusion distributed-control problem with independent manufactured transmission data and soft/hard neural representations.",
+      "boundary": "Value and weighted-flux jumps are distinct. Hard value traces do not enforce flux; both are checked. General geometry, higher-dimensional interface control and formal multi-seed accuracy remain pending.",
+      "equations": [
+        "(5.31)-(5.34)"
+      ],
+      "pdf_pages": [
+        112,
+        113
+      ],
+      "printed_pages": [
+        106,
+        107
+      ],
+      "code_anchors": [],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "5.3.2",
+      "section": "5.3.2: Neural Representations and Interface Constraints, p. 107-111",
+      "coverage": "representative implementation / scientific acceptance pending",
+      "source_paths": [
+        "chapters/ch05_interface_control/model.py",
+        "chapters/ch05_interface/model.py"
+      ],
+      "implementation": "Added soft/hard distributed-interface representatives and a separate scalar control acting on the interface flux jump.",
+      "boundary": "The interface-control projection uses its derived trace/sign and differs from distributed control. The scalar H0 interface example does not certify higher-dimensional control; formal accuracy acceptance pending.",
+      "equations": [
+        "(5.35)-(5.45)"
+      ],
+      "pdf_pages": [
+        113,
+        114,
+        115,
+        116,
+        117
+      ],
+      "printed_pages": [
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "code_anchors": [],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "5.4.1",
+      "section": "5.4.1: VI Model and Obstacle Control, p. 111-112",
+      "coverage": "representative implementation / scientific acceptance pending",
+      "source_paths": [
+        "chapters/ch05_obstacle/core.py"
+      ],
+      "implementation": "Added a separate obstacle-governed optimal-control representative with a lower obstacle-QP reference.",
+      "boundary": "Chapter 2 forward obstacle solving remains distinct. The implemented case has zero lower obstacle, hard nonnegative state and box control; global outer optimality and formal multi-seed accuracy are not established.",
+      "equations": [
+        "(5.46)-(5.48)"
+      ],
+      "pdf_pages": [
+        117,
+        118
+      ],
+      "printed_pages": [
+        111,
+        112
+      ],
+      "code_anchors": [],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "5.4.2",
+      "section": "5.4.2: Neural Bilevel Formulation, p. 112-113",
+      "coverage": "representative implementation / scientific acceptance pending",
+      "source_paths": [
+        "chapters/ch05_obstacle/cli.py",
+        "chapters/ch05_obstacle/core.py"
+      ],
+      "implementation": "Added the Moreau/value-function neural outer-control formulation and independently checked lower-state energy/VI diagnostics.",
+      "boundary": "Feasibility and lower-state consistency are checked independently. They do not establish outer nonconvex stationarity/global optimality or complete scientific acceptance.",
+      "equations": [
+        "(5.49)-(5.52)"
+      ],
+      "pdf_pages": [
+        118,
+        119
+      ],
+      "printed_pages": [
+        112,
+        113
+      ],
+      "code_anchors": [],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "5.4.3",
+      "section": "5.4.3: Moreau-Envelope-Based Training and S2-FOBA, p. 113-115",
+      "coverage": "representative implementation / scientific acceptance pending",
+      "source_paths": [
+        "chapters/ch05_obstacle/core.py",
+        "tests/test_ch05_obstacle_audit20261201.py"
+      ],
+      "implementation": "Added sequential S2-FOBA, an independent scalar-step oracle and fixed-control second-stage lower-state refinement.",
+      "boundary": "Step signs, new-state/control evaluation order and lower-problem gates are represented. No theorem-level convergence, outer optimality or formal multi-seed acceptance is claimed.",
+      "equations": [
+        "(5.53)-(5.58)"
+      ],
+      "pdf_pages": [
+        119,
+        120,
+        121
+      ],
+      "printed_pages": [
+        113,
+        114,
+        115
+      ],
+      "code_anchors": [],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "5.5",
+      "section": "5.5: Discussion and Open Challenges, p. 115",
+      "coverage": "explanatory",
+      "source_paths": [
+        "docs/CH05_READING_ZH.md",
+        "chapters/ch05_delivery/metrics.py",
+        "chapters/ch05_delivery/audit.py"
+      ],
+      "implementation": "The final diagnostics retain physical PDE recovery, feasibility, projected optimality, state-cap checks and independent checkpoint reload evidence for seven workflows.",
+      "boundary": "Table 5.2 and conclusion discuss limitations; this section number must not be cited as a projected optimality formula.",
+      "equations": [
+        "Table 5.2"
+      ],
+      "pdf_pages": [
+        121
+      ],
+      "printed_pages": [
+        115
+      ],
+      "code_anchors": [
+        {
+          "path": "chapters/ch05_delivery/metrics.py",
+          "line": 13,
+          "anchor": "def aggregate(values):"
+        },
+        {
+          "path": "chapters/ch05_delivery/audit.py",
+          "line": 17,
+          "anchor": "def close(a, b, rtol=1e-8, atol=1e-10):"
+        }
+      ]
+    }
+  ]
+}

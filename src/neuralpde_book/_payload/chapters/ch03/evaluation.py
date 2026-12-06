@@ -12,6 +12,7 @@ from hybrid import solve, residual_coordinates
 from physics import P1System
 from neuralpde_opt.chapter3.operator_training import P1Geometry, evaluate_arrays, exclusive_run_lock
 from neuralpde_opt.chapter3.reaction_training import seed_everything
+from neuralpde_opt.chapter3.reference import RELATIVE_NORM_FLOOR
 
 
 def checked_metrics(prediction, data, geometry):
@@ -22,10 +23,32 @@ def checked_metrics(prediction, data, geometry):
     def norm(local):
         return ((local.sum(-1) ** 2 + (local * local).sum(-1)) * geometry.areas / 12).sum(1)
 
-    independent = np.sqrt(norm(error) / norm(target))
+    # Keep an independent element-local mass integration, including its old
+    # positive-reference arithmetic. Only the declared norm floor is shared.
+    with np.errstate(over='ignore', under='ignore', invalid='ignore', divide='ignore'):
+        error_squared, target_squared = norm(error), norm(target)
+        independent = np.sqrt(error_squared/np.maximum(target_squared, RELATIVE_NORM_FLOOR**2))
+    error_scale = np.max(np.abs(error), axis=(1, 2))
+    target_scale = np.max(np.abs(target), axis=(1, 2))
+    unsafe = (~np.isfinite(independent) | ~np.isfinite(error_squared) | ~np.isfinite(target_squared)
+              | ((error_scale > 0) & (error_scale < np.sqrt(np.finfo(float).tiny)))
+              | ((target_scale > 0) & (target_scale < np.sqrt(np.finfo(float).tiny))))
+    if np.any(unsafe):
+        def stable_norm(local, scales):
+            scaled = local/np.where(scales > 0, scales, 1.)[:, None, None]
+            with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+                return scales*np.sqrt(norm(scaled))
+        with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+            independent[unsafe] = stable_norm(error[unsafe], error_scale[unsafe])/np.maximum(
+                stable_norm(target[unsafe], target_scale[unsafe]), RELATIVE_NORM_FLOOR)
+    reported = np.array([r['relative_l2'] for r in result['per_sample']])
+    # An absolute 1e-12 test is below a single ULP for extreme finite ratios.
+    # Retain it in the ordinary range and allow rounding-sized differences only
+    # when unavoidable. This does not change a scientific acceptance threshold.
+    rounding = 16*np.finfo(float).eps*np.maximum(np.abs(independent), np.abs(reported))
     require(
-        np.max(abs(independent - np.array([r["relative_l2"] for r in result["per_sample"]])))
-        < 1e-12,
+        np.isfinite(independent).all()
+        and np.all(np.abs(independent-reported) < np.maximum(1e-12, rounding)),
         "Independent L2 metric disagreement",
     )
     require(result["max"]["boundary_max"] <= 1e-12, "Boundary violation")

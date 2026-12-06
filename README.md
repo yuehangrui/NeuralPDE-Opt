@@ -1,54 +1,60 @@
-# NeuralPDE-Opt: standalone book companion
+# NeuralPDE-Opt
 
-Companion implementations for the agreed scope of Chapters 2-5. Version 1.0.0 completed 156 formal neural training runs, 8 FEM runs, new tests, and independent audits. Version 1.0.1 provides the English edition of that delivery. Original training/validation datasets are excluded; installation does not start training.
+Companion code for *Neural Networks for PDE Approximation and Optimization*, covering Chapters 2-5. This release candidate, **1.1.0rc1**, provides numerical implementations, reproducible experiment protocols and independent checks.
 
-## Reading and downloads
+Start with a small CPU example before planning a formal experiment. The repository contains data generators, but does not include training datasets or trained model weights.
 
-- [Book-wide checklist and audit report](workspace/reports/publication/main.pdf), [LaTeX source](workspace/reports/publication/main.tex)
-- [Manuscript-to-code mapping](workspace/reports/BOOK_CHECKLIST_ZH.md), [audit report](workspace/reports/AUDIT_REPORT_ZH.md), [review notes](workspace/reports/REVIEW_NOTES_ZH.md)
-- [English release v1.0.1](https://github.com/yuehangrui/NeuralPDE-Opt/releases/tag/v1.0.1): approximately 998 MiB experiment archive, installation wheel, report, and SHA256 checksums. The archive contains 180 selected/stage models, final tests and predictions, model bases, scalar training histories, and audit evidence.
+## Quick start
 
-The Git repository contains source code, documentation, and textual/figure evidence. Models and test arrays are provided as Release attachments. Historical `_ZH` filename suffixes are retained for stable links; their current contents are English. See [English-edition provenance](release/ENGLISH_EDITION.md) for the distinction between translated files and original training identities.
+Use **Linux or WSL2** for whole-book numerical execution. Native Windows supports installation and the portable launcher; several retained Chapter 3 workflows use POSIX file locks. Full retained configurations also require a compatible CUDA environment. See the [platform and dependency notes](docs/quickstart.md#platforms-and-dependencies).
 
-## Installation and execution
+For the public CPU baseline, run from the repository root in an activated
+Python environment:
 
-```bash
-git clone git@github.com:yuehangrui/NeuralPDE-Opt.git
-cd NeuralPDE-Opt
-python -m pip install .
-neuralpde-book init /absolute/path/new-experiments
-neuralpde-book status --workspace /absolute/path/new-experiments
+```sh
+python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -c requirements-supported.txt -c requirements-test.txt '.[test]'
+neuralpde-book --version
+neuralpde-book demo --output ../neuralpde-demo
 ```
 
-`init` expands a new workspace and refuses to overwrite an existing directory. `src/neuralpde_book/_payload/` is the installable numerical source template; `workspace/` contains the corresponding source and experiment-evidence snapshot. The 317 manifest-listed source files match between the two copies. Start new training in a fresh workspace.
+The demo explicitly performs tiny CPU training, saves its model, reloads it and checks the result. Use a fresh output path. It demonstrates the software lifecycle; it is not a formal accuracy study.
 
-To reproduce the experiments from scratch, explicitly run the following commands in a new directory:
+To inspect the book experiment plan without training:
 
-```bash
-neuralpde-book check --workspace /absolute/path/new-experiments
-neuralpde-book prepare --workspace /absolute/path/new-experiments
-neuralpde-book smoke --workspace /absolute/path/new-experiments
-neuralpde-book pipeline --workspace /absolute/path/new-experiments
+```sh
+neuralpde-book init ../neuralpde-workspace
+neuralpde-book extension-plan --workspace ../neuralpde-workspace
+neuralpde-book status --workspace ../neuralpde-workspace
 ```
 
-These commands perform regression checks, generate data, run small-budget verification, and execute full training/evaluation, respectively. The complete suite requires CUDA; see the [tested dependencies](requirements-tested.txt). A clean-operating-system installation or fully offline dependency installation has not been verified. The package does not require the original project directory or upstream repositories, but still depends on Python, PyTorch, NumPy, SciPy, and Matplotlib.
+`init`, `extension-plan` and `status` start no training. Initialization refuses an existing destination and verifies the complete source inventory. Follow the [quick start](docs/quickstart.md) for regression commands and expected outputs.
 
-## Completed experiments
+## What is implemented?
 
-| Part | Formal training | Models/results |
-|---|---:|---|
-| Chapter 2 | 18 neural runs, plus 8 FEM runs | PINN, Deep Ritz, weak form; 18 final models |
-| Chapter 3 | 57 runs | Operator learning, physical/variational extensions, VarMiON, HINTS; 57 models |
-| Chapter 4 baseline | 48 runs | Optimal-control baselines and operator learning; 72 model stages |
-| Chapter 4 extensions | 12 runs | Nonlinear Deep Uzawa, sparse-observation FEM-NN; 12 models |
-| Chapter 5 | 21 runs | Agreed constrained-control workflows; 21 models |
+| Chapter | Main topics | Scope |
+|---|---|---|
+| 2 | PINN, Deep Ritz, finite-test VPINN, obstacle Prox-PINN; adaptive, gradient-enhanced, adversarial and structured examples | Core Poisson and obstacle studies plus separately identified representative extensions |
+| 3 | DeepONet, FNO, GNO, Transformer, POD, physics-informed operators, VarMiON and HINTS | Declared reaction-to-solution and residual-correction tasks, with separate physical objectives and diagnostics |
+| 4 | Smooth PDE control, neural optimality systems, operator methods, FEM-NN and temporal hybrid models | Fixed example families, independent references and discrete-adjoint checks |
+| 5 | Control/state constraints, sparse control, splitting and interface/obstacle control | Distinct constrained problems with separate references, stopping rules and acceptance criteria |
 
-The original delivery passed 334 numerical regression tests and independent audits. Model and training counts differ because Chapter 4 retains multiple delivery stages. Completing all budgets does not imply uniform accuracy, strict optimality, or an architecture-family ranking. The test sets have been viewed; subsequent development must use train/val. State-splitting ADMM in Section 5.2.2, Sections 5.3-5.4, and other deferred branches are not counted as complete; see the full checklist for precise coverage.
+The [book-code map](docs/book-code-map.md) links the current manuscript's 45 leaf sections to their source maps and explains the remaining limitations. A source implementation, a passing software check and a scientifically accepted training result are different deliverables.
 
-## Verification and provenance
+The extension registry contains **18 variants and 69 method/seed cases**. These are planned experiments for the current source. This release has no newly completed formal extension training. Retained historical results and incoming author results keep their own source identities; neither certifies the new source. State ADMM retains **L-BFGS with strong-Wolfe line search**. Damped Gauss-Newton is excluded; temporal full BFGS with Armijo is a separate algorithm.
 
-After extracting the Release archive, run `python verify_package.py` to verify its files. Training data and some recovery files are deliberately excluded from both the repository and the compact archive. The complete artifacts referenced by the historical FINAL_AUDIT can be verified only in the original full workspace. English translations have new hashes recorded separately; do not treat the translated snapshot as a rerun of the historical audit or as an exact-resumption backup.
+## Read and run
 
-The original Chapter 4 summary contains inherited template text claiming that 9 seed0 runs were reused. Use the [corrected summary](workspace/results/ch04/unified_delivery_v1/summary.reviewed.md) and review notes: all 48 runs in this standalone delivery were trained from scratch. Historical audit identities remain unchanged; original bytes remain available in v1.0.0.
+- [Quick start](docs/quickstart.md): installation, a tiny CPU run and official test entry points.
+- [Architecture](docs/architecture.md): launcher, numerical payload, chapter boundaries and runtime files.
+- [Book-code map](docs/book-code-map.md): chapter reading routes, current mappings and scientific boundaries.
+- [Reproducibility](docs/reproducibility.md): identities, data splits, checkpoints, budgets and acceptance.
+- [Results and downloads](docs/results-and-downloads.md): historical assets and how to identify compatible evidence.
+- [Contributing](CONTRIBUTING.md): development checks and changes that require new evidence.
+- [Changelog](CHANGELOG.md): release scope and the retained numerical boundary.
 
-Ported code retains its original licenses and provenance: [third-party notices](src/neuralpde_book/_payload/third_party/ch03_upstream/NOTICE.md), [source origins](workspace/SOURCE_ORIGINS.json). DeepXDE components retain LGPL-2.1, Galerkin Transformer components retain MIT, and ocpde_dl provenance is preserved. The repository is not relicensed uniformly as MIT and is not claimed to be entirely original.
+## Dependencies and attribution
+
+Python 3.11 or newer is required; Python 3.12 is recommended. PyTorch, NumPy, SciPy, Matplotlib, threadpoolctl and pytest remain external dependencies. [requirements-supported.txt](requirements-supported.txt) defines the public baseline. [requirements-tested.txt](requirements-tested.txt) records the archival PyTorch 2.5.1 scientific environment; it is not the recommended public installer. CUDA builds must match the actual GPU and driver. No legacy checkout or upstream repository is needed to run the supplied implementation.
+
+Original project contributions use the [project license](LICENSE). Ported components retain their own licenses and attribution; read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the [detailed component notice](src/neuralpde_book/_payload/third_party/ch03_upstream/NOTICE.md) before redistribution. Historical `_ZH` guide filenames are retained for stable references; the guide text and new public navigation are English.

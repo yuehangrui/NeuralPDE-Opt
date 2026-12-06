@@ -55,6 +55,80 @@ def history(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line]
 
 
+def verify_entry(entry):
+    """Bind a selected artifact to its declared method, seed and training stage.
+
+    Source-identity and tensor checks remain in each model loader. This check
+    precedes those loaders and any report writes: a valid checkpoint from a
+    different run must never certify the directory's declared experiment.
+    """
+    method, seed = entry["method"], entry["seed"]
+    kind, variant = entry["kind"], entry["variant"]
+    if method not in METHODS or type(seed) is not int or seed not in (0, 1, 2):
+        raise ValueError("invalid expected checkpoint method/seed")
+    if method in ("direct", "alm"):
+        expected_kind = "adapted_pinn"
+        variants = {"neural": "best.pt", "head_selected": "best.pt"}
+    elif method == "kkt":
+        expected_kind, variants = "pinn", {"neural": "best.pt"}
+    elif method.startswith(("fno_", "deeponet_", "fedonet_")):
+        expected_kind = "grid_operator"
+        variants = {"neural": "neural_best.pt", "head_polished": "best.pt"}
+    elif method in ("mimo", "rb_state", "rb_dino"):
+        expected_kind, variants = "modal_operator", {"neural": "best.pt"}
+    else:
+        expected_kind, variants = "hybrid", {"declared_trial": "best.pt"}
+    if kind != expected_kind or variant not in variants:
+        raise ValueError("expected checkpoint kind/variant mismatch")
+    if entry["key"] != f"{method}_{variant}_s{seed}":
+        raise ValueError("expected checkpoint key mismatch")
+    track = "problem_family" if kind in ("grid_operator", "modal_operator") else "fixed_instance"
+    if entry["track"] != track:
+        raise ValueError("expected checkpoint track mismatch")
+    path, folder = Path(entry["checkpoint"]), Path(entry["directory"])
+    if path.name != variants[variant] or path.resolve().parent != folder.resolve():
+        raise ValueError("expected checkpoint path/stage mismatch")
+    if sha(path) != entry["sha256"]:
+        raise ValueError("expected checkpoint hash mismatch")
+    ck = torch.load(path, map_location="cpu", weights_only=True)
+    schemas = {
+        "pinn": "ch04-instance-v1",
+        "adapted_pinn": "ch04-adaptation-instance-v1",
+        "grid_operator": "ch04-operator-adaptation-v2",
+        "modal_operator": "ch04-delivery-operator-v1",
+        "hybrid": "ch04-delivery-hybrid-v1",
+    }
+    if ck.get("schema") != schemas[kind] or not isinstance(ck.get("config"), dict):
+        raise ValueError("expected checkpoint schema/config mismatch")
+    config = ck["config"]
+    if type(config.get("seed")) is not int or config["seed"] != seed:
+        raise ValueError("checkpoint seed differs from expected experiment")
+    if kind == "grid_operator":
+        architecture, role = method.rsplit("_", 1)
+        if config.get("architecture") != architecture or config.get("role") != role:
+            raise ValueError("checkpoint architecture/role differs from expected experiment")
+        stage = "neural" if variant == "neural" else "head_polished"
+        if ck.get("stage") != stage:
+            raise ValueError("checkpoint stage differs from expected variant")
+    else:
+        if config.get("method") != method:
+            raise ValueError("checkpoint method differs from expected experiment")
+        if kind in ("modal_operator", "hybrid") and ck.get("method") != method:
+            raise ValueError("checkpoint method/config mismatch")
+        if kind == "adapted_pinn":
+            if not isinstance(ck.get("refinement"), dict):
+                raise ValueError("expected refined instance checkpoint")
+            if (variant == "head_selected") != isinstance(ck.get("head_polish"), dict):
+                raise ValueError("checkpoint stage differs from expected instance variant")
+    saved_config = json.loads((folder / "config.json").read_text())
+    if config != saved_config:
+        raise ValueError("checkpoint config differs from training config.json")
+    run = json.loads((folder / "run.json").read_text())
+    if run.get("status") != "completed" or ("config" in run and run["config"] != config):
+        raise ValueError("checkpoint config differs from completed run")
+    return ck
+
+
 def verify_history(folder, checkpoint, kind):
     ck = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if kind == "grid_operator":
@@ -127,24 +201,24 @@ def build_registry(root):
                 if json.loads((directory / "run.json").read_text())["status"] != "completed":
                     raise ValueError("incomplete " + str(directory))
                 path = directory / filename
-                verify_history(directory, path, kind)
-                entries.append(
-                    dict(
-                        key=f"{method}_{variant}_s{seed}",
-                        method=method,
-                        seed=seed,
-                        variant=variant,
-                        kind=kind,
-                        directory=str(directory),
-                        checkpoint=str(path),
-                        sha256=sha(path),
-                        track=(
-                            "problem_family"
-                            if kind in ("grid_operator", "modal_operator")
-                            else "fixed_instance"
-                        ),
-                    )
+                entry = dict(
+                    key=f"{method}_{variant}_s{seed}",
+                    method=method,
+                    seed=seed,
+                    variant=variant,
+                    kind=kind,
+                    directory=str(directory),
+                    checkpoint=str(path),
+                    sha256=sha(path),
+                    track=(
+                        "problem_family"
+                        if kind in ("grid_operator", "modal_operator")
+                        else "fixed_instance"
+                    ),
                 )
+                verify_entry(entry)
+                verify_history(directory, path, kind)
+                entries.append(entry)
     return entries
 
 
@@ -186,6 +260,7 @@ def verify_freeze(root):
     for entry in frozen["entries"]:
         if sha(entry["checkpoint"]) != entry["sha256"]:
             raise ValueError("post-freeze model mutation")
+        verify_entry(entry)
     return frozen
 
 

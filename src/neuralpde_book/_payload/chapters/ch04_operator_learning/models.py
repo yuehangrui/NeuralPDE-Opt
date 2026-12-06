@@ -24,6 +24,10 @@ def mlp(n, width, depth, out):
 class SpectralConv(nn.Module):
     def __init__(self, width, modes):
         super().__init__()
+        if type(width) is not int or type(modes) is not int:
+            raise TypeError("width and modes must be integers")
+        if width < 1 or modes < 1:
+            raise ValueError("positive width and modes required")
         self.modes = modes
         # Real-pair storage follows module.float()/double() consistently.
         scale = 1 / (width * width * math.sqrt(2))
@@ -31,7 +35,13 @@ class SpectralConv(nn.Module):
         self.w2 = nn.Parameter(scale * torch.randn(width, width, modes, modes, 2))
 
     def forward(self, x):
+        if not isinstance(x, torch.Tensor):
+            raise TypeError("input must be a tensor")
+        if x.ndim != 4 or x.shape[1] != self.w1.shape[0]:
+            raise ValueError("(batch,width,height,width) input required")
         b, c, h, w = x.shape
+        if h < 2 or w < 1:
+            raise ValueError("Fourier input requires height >= 2 and width >= 1")
         m1 = min(self.modes, h // 2)
         m2 = min(self.modes, w // 2 + 1)
         ft = torch.fft.rfft2(x)
@@ -43,7 +53,9 @@ class SpectralConv(nn.Module):
         bottom = torch.einsum(
             "bcxy,coxy->boxy",
             ft[:, :, -m1:, :m2],
-            torch.view_as_complex(self.w2[:, :, :m1, :m2].contiguous()),
+            # Stored rows represent -modes, ..., -1; keep the same frequencies
+            # when a smaller grid clips this band.
+            torch.view_as_complex(self.w2[:, :, -m1:, :m2].contiguous()),
         )
         middle = ft.new_zeros(b, c, h - 2 * m1, m2)
         left = torch.cat([top, middle, bottom], 2)

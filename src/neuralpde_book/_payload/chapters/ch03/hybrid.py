@@ -1,12 +1,42 @@
-"""Fixed HINTS blending and book Algorithm 2 with a residual safeguard.
+"""Fixed HINTS blending (3.59) and residual-safeguarded Algorithm 3.1.
 
 Book/code notation:
-Book (3.43) and Algorithm 2: r_h=rhs-matrix@y. The weighted norm is sqrt(r_h^T*D^{-1}*r_h). eta is neural-step acceptance, omega is Jacobi damping, and rho certifies classical contraction.
+Book residual (3.51), blending (3.59), and Algorithm 3.1: r_h=rhs-matrix@y. The weighted norm is sqrt(r_h^T*D^{-1}*r_h). eta is neural-step acceptance, omega is Jacobi damping, and rho certifies classical contraction.
 """
 
 import time
 import numpy as np
 from scipy import sparse
+from scipy.linalg import norm as stable_norm
+
+
+def weighted_residual_norm(residual, diagonal):
+    """Use the original sum at normal scales, with a scaled BLAS fallback.
+
+    Squaring finite tiny/large loads can underflow/overflow before the square
+    root. The fallback evaluates ||D^(-1/2)r|| without squaring that scale.
+    """
+    if not np.any(residual):
+        return 0.0
+    with np.errstate(over='ignore',under='ignore',invalid='ignore',divide='ignore'):
+        squares=residual*residual
+        terms=squares/diagonal
+        total=np.sum(terms)
+    nonzero=residual!=0
+    # Positive subnormal squares can already lose most significant bits and
+    # distort an acceptance ratio even when division later restores its scale.
+    tiny=np.finfo(float).tiny
+    if (np.isfinite(total) and total>0 and np.all(squares[nonzero]>=tiny)
+            and np.all(terms[nonzero]>=tiny)):
+        return float(np.sqrt(total))
+    with np.errstate(over='ignore',under='ignore',invalid='ignore',divide='ignore'):
+        weighted=residual/np.sqrt(diagonal)
+    if not np.isfinite(weighted).all():
+        raise FloatingPointError('Weighted residual norm is not representable')
+    result=float(stable_norm(weighted,check_finite=False))
+    if not np.isfinite(result) or result<=0:
+        raise FloatingPointError('Nonzero weighted residual norm is not representable')
+    return result
 
 
 def validate_system(matrix, rhs):
@@ -78,9 +108,11 @@ def solve(
     ):
         raise ValueError("Invalid system")
     rho, low, high = contraction_bound(matrix, omega)
-    norm = lambda r: float(np.sqrt(np.sum(r * r / diagonal)))
+    norm = lambda r: weighted_residual_norm(r,diagonal)
     rhs_norm = norm(rhs)
     tolerance = atol + rtol * rhs_norm
+    if not np.isfinite(tolerance):
+        raise FloatingPointError('Stopping tolerance is not representable')
     y = np.zeros_like(rhs)
     r = rhs.copy()
     residual_norm = rhs_norm
@@ -111,8 +143,12 @@ def solve(
                 trial_y = y + correction
                 trial_residual = rhs - matrix @ trial_y
                 count["matrix_vector_products"] += 1
-                trial_norm = norm(trial_residual)
-                finite = np.isfinite(trial_norm)
+                try:
+                    trial_norm = norm(trial_residual)
+                    finite = np.isfinite(trial_norm)
+                except FloatingPointError:
+                    trial_norm = float('inf')
+                    finite = False
             else:
                 trial_norm = float("inf")
             accepted = finite and (mode == "fixed" or trial_norm <= eta * residual_norm)
@@ -144,13 +180,16 @@ def solve(
         count["iterations"] = k + 1
         if trace:
             history.append(residual_norm)
-        if not np.isfinite(residual_norm) or residual_norm > max(rhs_norm, 1e-30) * 1e12:
+        if not np.isfinite(residual_norm) or residual_norm > rhs_norm * 1e12:
             failure = "divergence limit"
             break
     # Includes the last permitted update; no off-by-one nonconvergence label.
     r = rhs - matrix @ y
     count["matrix_vector_products"] += 1
     residual_norm = norm(r)
+    relative_residual = residual_norm / rhs_norm if rhs_norm>0 else 0.0
+    if not np.isfinite(relative_residual):
+        raise FloatingPointError('Relative residual is not representable')
     converged = bool(np.isfinite(residual_norm) and residual_norm <= tolerance)
     record = {
         **count,
@@ -159,7 +198,7 @@ def solve(
         "final_residual": residual_norm,
         "rhs_norm": rhs_norm,
         "tolerance": tolerance,
-        "relative_residual": residual_norm / max(rhs_norm, 1e-30),
+        "relative_residual": relative_residual,
         "classical_contraction_bound": rho,
         "scaled_eigenvalue_bounds": [low, high],
         "max_classical_observed_ratio": max_classical_ratio,

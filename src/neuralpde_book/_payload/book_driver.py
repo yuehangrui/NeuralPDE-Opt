@@ -9,6 +9,9 @@ import subprocess
 import sys
 import time
 
+import book_extensions
+from book_source import verify_current_profile
+
 ROOT=Path(__file__).resolve().parent
 CHAPTERS=['ch02','ch03','ch04','ch04-depth','ch05']
 RESULTS={'ch02':'results/ch02/full','ch03':'results/ch03/final_test_v1',
@@ -24,6 +27,22 @@ def write(path,value):
 
 
 def read(path): return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def _source_pin():
+    profile=verify_current_profile(ROOT)
+    if profile is None:
+        raise ValueError('Current fusion source identity required; retain the original runtime for historical receipts')
+    return profile['payload_sha256']
+
+
+def _stage_receipt(chapter,stage,pin=None):
+    pin=_source_pin() if pin is None else pin
+    record=read(ROOT/'verification'/f'{chapter}_{stage}.json')
+    if (not isinstance(record,dict) or record.get('passed') is not True
+            or record.get('payload_sha256')!=pin):
+        raise ValueError('Missing, failed or different-source stage receipt: '+chapter+' '+stage)
+    return record
 
 
 def execute(arguments,name):
@@ -60,9 +79,10 @@ def inventory():
 
 def train_chapter(chapter,resume=False):
     require_gates()
+    pin=_source_pin()
     marker=ROOT/'verification'/f'{chapter}_TRAINING.json'
     if marker.exists():
-        if not read(marker)['passed']: raise ValueError('Incomplete prior stage')
+        _stage_receipt(chapter,'TRAINING',pin)
         print('RETAIN_COMPLETED',chapter,flush=True);return
     if chapter=='ch02':
         execute(['-m','neuralpde_ch02.cli','--config','chapters/ch02/configs/full.json',
@@ -82,13 +102,17 @@ def train_chapter(chapter,resume=False):
     else:
         module={'ch04':'chapters.ch04_delivery.cli','ch04-depth':'chapters.ch04_depth.cli','ch05':'chapters.ch05_delivery.cli'}[chapter]
         execute(['-m',module,'train','--root',RESULTS[chapter]],chapter+'_train')
-    write(marker,dict(passed=True,completed=time.time(),formal_budget=True,reused_old_weights=False))
+    if _source_pin()!=pin:raise ValueError('Source changed during chapter training')
+    write(marker,dict(passed=True,payload_sha256=pin,completed=time.time(),formal_budget=True,reused_old_weights=False))
 
 
 def finish_chapter(chapter):
-    if not read(ROOT/'verification'/f'{chapter}_TRAINING.json')['passed']: raise ValueError('Training not complete')
+    pin=_source_pin()
+    _stage_receipt(chapter,'TRAINING',pin)
     marker=ROOT/'verification'/f'{chapter}_DELIVERY.json'
-    if marker.exists(): return
+    if marker.exists():
+        _stage_receipt(chapter,'DELIVERY',pin)
+        return
     if chapter=='ch02':
         execute(['book_ch02_audit.py'],'ch02_audit')
     elif chapter=='ch03':
@@ -98,7 +122,8 @@ def finish_chapter(chapter):
         arguments=['-m',module,'finish','--root',RESULTS[chapter]]
         if chapter in ['ch04','ch05']: arguments+=['--resume-assessment']
         execute(arguments,chapter+'_finish')
-    write(marker,dict(passed=True,completed=time.time(),result=RESULTS[chapter]))
+    if _source_pin()!=pin:raise ValueError('Source changed during chapter delivery')
+    write(marker,dict(passed=True,payload_sha256=pin,completed=time.time(),result=RESULTS[chapter]))
 
 
 def smoke():
@@ -140,16 +165,24 @@ def status():
             result[key][ch]=read(p) if p.exists() else {'passed':False}
     if (ROOT/'CURRENT_TASK.json').exists(): result['current']=read(ROOT/'CURRENT_TASK.json')
     result['ch03_complete_cases']=sum((ROOT/r['path']/'COMPLETE').exists() for r in inventory())
+    result['legacy_training_configurations']=book_extensions.LEGACY_TRAINING_CONFIGURATIONS
+    result['extensions']=book_extensions.status(ROOT/'results/book_extensions', revalidate=True)
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 
+
 def verify_chapter(chapter):
-    if chapter=='ch02': execute(['book_ch02_audit.py'],'ch02_verify')
+    pin=_source_pin()
+    _stage_receipt(chapter,'TRAINING',pin)
+    _stage_receipt(chapter,'DELIVERY',pin)
+    if chapter=='ch02': execute(['book_ch02_audit.py','--verify'],'ch02_verify')
     elif chapter=='ch03': execute(['book_ch03.py','verify'],'ch03_verify')
     else:
         module={'ch04':'chapters.ch04_delivery.cli','ch04-depth':'chapters.ch04_depth.cli','ch05':'chapters.ch05_delivery.cli'}[chapter]
         execute(['-m',module,'verify','--root',RESULTS[chapter]],chapter+'_verify')
-    write(ROOT/'verification'/f'{chapter}_VERIFIED.json',dict(passed=True,completed=time.time()))
+    if _source_pin()!=pin:raise ValueError('Source changed during chapter verification')
+    write(ROOT/'verification'/f'{chapter}_VERIFIED.json',dict(passed=True,payload_sha256=pin,completed=time.time()))
+
 
 
 def pipeline(resume=False):
@@ -159,27 +192,69 @@ def pipeline(resume=False):
                payload_sha256=hashlib.sha256((ROOT/'PAYLOAD_MANIFEST.json').read_bytes()).hexdigest())
     write(path,state)
     try:
-        for chapter in CHAPTERS: train_chapter(chapter,resume)
-        for chapter in CHAPTERS: finish_chapter(chapter)
-        for chapter in CHAPTERS: verify_chapter(chapter)
+        # Only a source/input-bound transaction can reuse prior verification
+        # receipts. An unbound historical partial must take the original
+        # verify_chapter path before a new report identity can be created.
+        report_managed=any((ROOT/'reports'/name).exists() or (ROOT/'reports'/name).is_symlink()
+                           for name in ('.book-report/ACTIVE.json','.book-report/SEAL.json'))
+        pin=_source_pin()
+        stages_complete=all((ROOT/'verification'/f'{chapter}_{stage}.json').is_file()
+                            and read(ROOT/'verification'/f'{chapter}_{stage}.json').get('passed') is True
+                            and read(ROOT/'verification'/f'{chapter}_{stage}.json').get('payload_sha256')==pin
+                            for chapter in CHAPTERS for stage in ('TRAINING','DELIVERY','VERIFIED'))
+        if not (resume and report_managed and stages_complete):
+            for chapter in CHAPTERS: train_chapter(chapter,resume)
+            for chapter in CHAPTERS: finish_chapter(chapter)
+            for chapter in CHAPTERS: verify_chapter(chapter)
+        # Report resume checks actual source/input/report bytes before reuse.
+        # Retaining receipts here avoids rewriting their timestamps first.
         execute(['book_report.py'],'final_book_report')
     except BaseException:
         state.update(state='failed',stopped=time.time());write(path,state)
         raise
-    state.update(state='passed',completed=time.time());write(path,state)
+    extension_state=read(ROOT/'reports/BOOK_EXTENSIONS.json')
+    state.update(state=('passed' if extension_state.get('all_verified') and
+                        extension_state.get('all_accuracy_targets_met') else 'legacy_complete_extensions_pending'),
+                 legacy_pipeline_passed=True,
+                 extensions_all_verified=extension_state.get('all_verified',False),
+                 extensions_all_accuracy_targets_met=extension_state.get('all_accuracy_targets_met',False),
+                 completed=time.time())
+    write(path,state)
+
 
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('action',choices=['check','prepare','smoke','train','finish','verify','status','pipeline'])
+    p.add_argument('action',choices=['check','prepare','smoke','train','finish','verify','status','pipeline',
+                                     'extension-plan','extension-status','extension-train',
+                                     'extension-verify','extension-report'])
     p.add_argument('--chapter',choices=CHAPTERS+['all'],default='all')
     p.add_argument('--resume',action='store_true')
+    p.add_argument('--extension-id',choices=[row['id'] for row in book_extensions.inventory()])
+    p.add_argument('--seed',type=int)
+    p.add_argument('--extension-root',default='results/book_extensions')
     a=p.parse_args()
     if a.action=='check': return execute(['book_checks.py'],'regression')
     if a.action=='prepare': return execute(['book_ch03.py','prepare'],'prepare_train_val')
     if a.action=='smoke': return smoke()
     if a.action=='status': return status()
     if a.action=='pipeline': return pipeline(a.resume)
+    if a.action=='extension-plan':
+        print(json.dumps(book_extensions.plan(a.extension_root),ensure_ascii=False,indent=2,allow_nan=False));return
+    if a.action=='extension-status':
+        print(json.dumps(book_extensions.status(a.extension_root,revalidate=True),ensure_ascii=False,indent=2,allow_nan=False));return
+    if a.action=='extension-report':
+        print(json.dumps(book_extensions.write_report(a.extension_root,require_complete=False),ensure_ascii=False,indent=2,allow_nan=False));return
+    if a.action=='extension-train':
+        if a.extension_id is None or a.seed is None: p.error('extension-train requires --extension-id and --seed')
+        print(json.dumps(book_extensions.train_case(a.extension_root,a.extension_id,a.seed),ensure_ascii=False,indent=2,allow_nan=False));return
+    if a.action=='extension-verify':
+        if a.extension_id is None or a.seed is None: p.error('extension-verify requires --extension-id and --seed')
+        result=book_extensions.verify_case(a.extension_root,a.extension_id,a.seed)
+        print(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
+        if result.get('verified') is True and result.get('accuracy_targets_met') is False:
+            raise SystemExit(2)
+        raise SystemExit(0 if result.get('verified') is True else 1)
     chapters=CHAPTERS if a.chapter=='all' else [a.chapter]
     if a.action=='train':
         for chapter in chapters: train_chapter(chapter,a.resume)
@@ -187,6 +262,7 @@ def main():
         for chapter in chapters: finish_chapter(chapter)
     else:
         for chapter in chapters: verify_chapter(chapter)
+
 
 
 if __name__=='__main__': main()

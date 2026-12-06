@@ -1,0 +1,5 @@
+# CPU-only public runtime. PyTorch wheels come from the official CPU index.
+# Local build tag is explicit; do not resolve the default CUDA distribution.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+-r requirements-supported.txt

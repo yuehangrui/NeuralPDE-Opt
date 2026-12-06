@@ -89,7 +89,9 @@ def main():
     if a.action=='finish':
         from heldout import register,generate
         from evaluation import run
-        if not final.exists(): register(final)
+        # Registration validates its marker and pinned protocol, or commits a
+        # complete new identity; mere directory existence is not a certificate.
+        register(final)
         generate(final)
         return run(final)
     from heldout import protocol_at

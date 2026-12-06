@@ -1,7 +1,7 @@
 """Instance-wise ports. Smooth state ansatz replaces legacy CNP straight-through clamp.
 
 Book/code notation:
-Book (5.7)-(5.10), (5.22): q_scaled=p/alpha, lambda_admm is the unscaled multiplier for u-z, and z is the feasible split control. The q_net and lam storage keys stay unchanged for existing checkpoints.
+Book OSNN (5.8)-(5.9), control-split ADMM (5.14)-(5.17), and CNP (5.29)-(5.30): q_scaled=p/alpha, lambda_admm is the unscaled multiplier for u-z, and z is the feasible split control. The q_net and lam storage keys stay unchanged for existing checkpoints. Code q_scaled is distinct from the observation-space q in book PDOL/iUzawa (5.18)-(5.20).
 """
 
 import copy

@@ -1,0 +1,31 @@
+{
+  "schema": "ch02-adaptive-provenance-v1",
+  "implementation": "Independently authored teaching implementation; no published source code, dataset, figure, model, or weights were copied.",
+  "references": [
+    {
+      "citation": "Wu et al., A comprehensive study of non-adaptive and residual-based adaptive sampling for PINNs, Computer Methods in Applied Mechanics and Engineering (2023), 115671.",
+      "doi": "10.1016/j.cma.2022.115671",
+      "paper": "https://arxiv.org/abs/2207.10289",
+      "code_reference": "https://github.com/lu-group/pinn-sampling",
+      "code_license": "Apache-2.0",
+      "relationship": "Scientific background for deterministic candidate-pool residual enrichment; this module implements a narrower independent accumulating top-residual workflow."
+    },
+    {
+      "citation": "Gao, Yan and Zhou, Failure-Informed Adaptive Sampling for PINNs (2023).",
+      "doi": "10.1137/22M1527763",
+      "relationship": "Related distinct method; citation only."
+    },
+    {
+      "citation": "Nabian, Gladstone and Meidani, Efficient Training of PINNs via Importance Sampling (2021).",
+      "paper": "https://arxiv.org/abs/2104.12325",
+      "relationship": "Distinguishes importance-weighted resampling from this unweighted accumulating method; citation only."
+    },
+    {
+      "citation": "Yu et al., Gradient-enhanced PINNs (2022).",
+      "doi": "10.1016/j.cma.2022.114823",
+      "paper": "https://arxiv.org/abs/2111.02801",
+      "relationship": "Distinct derivative-of-residual method; citation only."
+    }
+  ],
+  "reuse_limits": "No third-party code, datasets, pretrained weights, or figures are incorporated."
+}

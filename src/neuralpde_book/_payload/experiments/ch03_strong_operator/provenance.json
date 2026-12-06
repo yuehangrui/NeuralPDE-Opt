@@ -1,0 +1,23 @@
+{
+  "schema": "ch03-strong-operator-provenance-v1",
+  "implementation": "Independently authored strong-residual neural operator for a four-parameter smooth reaction-coefficient family.",
+  "references": [
+    {
+      "citation": "Lu et al., DeepONet: Learning nonlinear operators for identifying differential equations based on the universal approximation theorem of operators (2019).",
+      "paper": "https://arxiv.org/abs/1910.03193",
+      "relationship": "Scientific background for the branch/trunk operator architecture; no source code, data or weights are copied."
+    },
+    {
+      "citation": "Li et al., Physics-Informed Neural Operator for Learning Partial Differential Equations (2021).",
+      "paper": "https://arxiv.org/abs/2111.03794",
+      "relationship": "Scientific background for physics-residual training across PDE input families; the local PDE, discretization, input sampler and workflow are independently implemented."
+    },
+    {
+      "citation": "TensorPILS official repository, Preconditioned Physics-Informed Neural Operator Training.",
+      "repository": "https://github.com/camlab-ethz/TensorPils",
+      "relationship": "Public implementation reference for separating operator prediction from PDE and boundary residual terms; no code, datasets, checkpoints or weights are copied."
+    }
+  ],
+  "method_boundary": "Uniform unit-square grid; positive smooth reaction coefficient in a frozen four-mode cosine family; fixed source f=1; homogeneous Dirichlet boundary; discrete five-point strong residual.",
+  "reuse_limits": "No third-party code, datasets, pretrained weights or figures are incorporated. Public references are design context and are not scientific evidence for this implementation."
+}

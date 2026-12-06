@@ -1,0 +1,120 @@
+{
+  "schema": "book-publication-scope-v1",
+  "version": "1.1.0rc1",
+  "date": "2026-12-06",
+  "source_profile": "book-publication-rc1-20261206",
+  "base": {
+    "version": "1.1.0.dev2",
+    "source_profile": "book-dec05-fusion-no-gn-20261206",
+    "payload_sha256": "5fa997624b11d92e4a80f6a3d39d68b700cadcfdc73343e5c5f685148a8fed5b",
+    "commit": "0b4c4ac3e306a26f4e6fcd9265e1d1840b1d4bb4"
+  },
+  "book_sha256": "2c29ac1fc2b3329b843f697f06bb7a419c16a4a974d6b33704c12e407964d9cb",
+  "book_leaf_sections": 45,
+  "publication_changes": [
+    "Expose the package at the public repository root without moving numerical kernel paths.",
+    "Provide English newcomer, architecture, book-map, reproducibility and asset guides.",
+    "Use one public version source and correct initialized-workspace version metadata.",
+    "Use restricted data-only checkpoint loading with no unrestricted pickle fallback.",
+    "Add an explicit fixed-budget CPU demo with model reload and independent quadrature checks.",
+    "Separate the supported public CPU dependency baseline from the archival scientific environment."
+  ],
+  "optimizer_boundary": {
+    "damped_gauss_newton_included": false,
+    "state_admm_neural_optimizer": "L-BFGS with strong-Wolfe line search",
+    "state_admm_models_sha256": "df3ba3489867717edf65861fe42ec1e041ce49736b1454905d44d98c37c2dd23",
+    "state_admm_model_source_unchanged": true,
+    "temporal_optimizer": "Full BFGS with Armijo; distinct from Gauss-Newton",
+    "original_config_files_compared": 66,
+    "original_config_file_deltas": [],
+    "original_budgets_and_thresholds_changed": false
+  },
+  "training_boundary": {
+    "formal_training_performed": false,
+    "registered_extension_variants": 18,
+    "registered_method_seed_cases": 69,
+    "current_source_formal_scientific_acceptance": "pending",
+    "tiny_demo_and_regression_fixtures": "Software/lifecycle evidence only; not formal training acceptance.",
+    "historical_and_incoming_results": "Keep original identities; never relabel as publication-source training."
+  },
+  "dependency_boundary": {
+    "python_minimum": "3.11",
+    "recommended_python": "3.12",
+    "public_cpu_torch_baseline": "2.15.0",
+    "repository_constraints": "requirements-supported.txt",
+    "archival_environment": "requirements-tested.txt; PyTorch 2.5.1 provenance, not public install guidance",
+    "whole_book_platform": "Linux or WSL2; retained Chapter 3 POSIX locking is preserved",
+    "native_windows": "Installation/launcher validation is separate from whole-book numerical support"
+  },
+  "checkpoint_loading": {
+    "reviewed_support_file": "book_checkpoint_io.py",
+    "support_sha256": "6ba8d468e163d715c091ae48c6334c200e27d1c8ecef8905d9c336b7122b1f4b",
+    "unrestricted_pickle_fallback": false,
+    "security_scope": "Restricted decoding and validation reduce risk; no claim that arbitrary external artifacts are safe.",
+    "historical_training_identity_rewritten": false,
+    "cross_version_exact_resume_authorized": false
+  },
+  "catalog": {
+    "path": "CHECKPOINT_COMPATIBILITY.json",
+    "sha256": "b8dfbcc197003caf6a052e7980c3ac80b5d79eed9dba3ec9bdd94730e4c68c3b",
+    "producer_families": 7,
+    "retained_checkpoint_entries": 114,
+    "retained_records_preserved": true,
+    "old_current_vectors_preserved_in": "source_profiles.book-dec05-fusion-no-gn-20261206",
+    "current_expected_vectors": "source_profiles.book-publication-rc1-20261206",
+    "derivation": "Source-file SHA256 only, not runtime producer/replay proof",
+    "runtime_producer_validation": "pending independent execution",
+    "retained_inference_replay": "pending independent execution",
+    "producer_identity_changes": {
+      "ch03-baseline": {},
+      "ch04-depth": {
+        "chapters/ch04_depth/common.py": {
+          "before": "be274cfaaebfb2dbafa616a7811ab16618c86383c88ce73582b74b85ea9e488b",
+          "after": "7397d03aac144cb4618748acfab5de55ba4449ee2493df6ca1ceabae105fde97"
+        }
+      },
+      "ch04-grid": {},
+      "ch04-modal": {},
+      "ch05-delivery": {},
+      "ch04-adapted-instance": {},
+      "ch04-hybrid": {}
+    }
+  },
+  "obstacle_expected_source_identity": {
+    "derivation": "Static native .py basename inventory; no runtime or resume authorization",
+    "identity": {
+      "__init__.py": "0bf0e20322fcb3cc5bb550cccf8848c4715601134a16ca5a26ec98937c58eb49",
+      "cli.py": "e2bb93eb6ee5587d52800e2c4e6d50faea17a181037ab1c5d84162147898c3a4",
+      "fem.py": "343ce41ed366830e182de525827dc2592506407ccbc1120a896c4bf6244ed259",
+      "mesh.py": "e60f2c4ace2194fb3b4acb530222b2d9b88734a69c8c3678bf7892dbb48cda86",
+      "metrics.py": "294717fce62fec115806fc1545d51fe2cac369d324e8b5f28b8a129093cb2700",
+      "models.py": "5e912bbf767b9ec61289b45114a0673ca38a1d0f53c3d1d86607c519a50f3bb6",
+      "objectives.py": "af8815f5838d59929c5aae041cb9f340f23ca55a281b7d52e4f18fc7fae16b08",
+      "obstacle_cli.py": "0d3ceb459fa4ec1dc41d5e4f8d186ef471a0c776ed9adf1a32baf8bce3630e8d",
+      "obstacle_fem.py": "44bec89d97f2cef3baf6ba6f6091d7f4d1f108602a401c43b7b6649faa3be296",
+      "obstacle_metrics.py": "96bd7ae8d00dd37da871de021e2899c9eef5b6474a800ad701f6aea662fdcd78",
+      "obstacle_objectives.py": "b1b3677c6f8b885b28e5b673afc2f843f6e28547bf0eac8b4102aa830104cf17",
+      "obstacle_problems.py": "e6c0400c204fd96f993a5f36040f13d33aa7c952e7c4e11180bd7967643f0ee7",
+      "obstacle_training.py": "0b106c96528e0784ffbdb80182c6b1a3b60169c73cff265e45ee85787accd38d",
+      "paths.py": "26996619923e3bc8f06808822ef5254ddad860a8984fcfcaa8a13d92597afed8",
+      "problems.py": "cf640a79e822da29b20a23122196be5feb8a8b57ac3107ec94eb53d145999eb1",
+      "report.py": "9b3da43cd80fbaa855967ea37457715eb167103eec60dc5bad3ca9921ba60e47",
+      "training.py": "7d0e1c269bd0ea80e6940eba54098bc57a2c9698339deeadd27b60413ac36e58",
+      "validation.py": "4269b75e93453b48e3f2b3b9745a30bbf7239c5566f3bc915a608dfeee5c996d"
+    },
+    "changes": {
+      "cli.py": {
+        "before": "9650ed608d6ecd57b7d7ac6102aba1e78a6590fdfe445efc68cb9f7d91613da7",
+        "after": "e2bb93eb6ee5587d52800e2c4e6d50faea17a181037ab1c5d84162147898c3a4"
+      },
+      "obstacle_training.py": {
+        "before": "08b547135d80c9d92f68049d7e1cdaa075350017561295d435f7799d1903e877",
+        "after": "0b106c96528e0784ffbdb80182c6b1a3b60169c73cff265e45ee85787accd38d"
+      },
+      "training.py": {
+        "before": "20152bed0e242ce241049881b3e037db7aceaeb9fa18b027f97a1db0f8f63fd0",
+        "after": "7d0e1c269bd0ea80e6940eba54098bc57a2c9698339deeadd27b60413ac36e58"
+      }
+    }
+  }
+}

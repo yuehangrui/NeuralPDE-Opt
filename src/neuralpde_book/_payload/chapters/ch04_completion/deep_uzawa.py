@@ -1,11 +1,11 @@
-"""Section 4.5.1, equations 4.21-4.24, translated to the known nonzero source.
+"""Section 4.5.1, equations 4.27-4.31, translated to the known nonzero source.
 
 Use ||K y-f||^2 in J_mod and r=K y-u-f. The multiplier z is NOT the
 physical adjoint p: at a saddle z=alpha*u/2=-p/2 for this modified functional.
 Fixed sine neural features make the inner head training convex in this version.
 
 Book/code notation:
-Book (4.22)-(4.24), adapted to nonzero f: z is the modified-functional multiplier. On a feasible optimum z=alpha*u/2=-p/2; q=K*y-f in this kernel is not a scaled adjoint.
+Book (4.27)-(4.31), adapted to nonzero f: z is the modified-functional multiplier. On a feasible optimum z=alpha*u/2=-p/2; q=K*y-f in this kernel is not a scaled adjoint.
 """
 
 import numpy as np

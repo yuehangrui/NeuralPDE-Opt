@@ -29,7 +29,7 @@ class Objective:
             self.indices = torch.as_tensor(mesh.elements.ravel(), dtype=torch.long, device=device)
             self.interior = torch.as_tensor(mesh.interior, dtype=torch.long, device=device)
 
-            # G_W[i,j] = integral grad(phi_i) . grad(phi_j), book (2.40).
+            # G_W[i,j] = integral grad(phi_i) . grad(phi_j), book (2.47).
             gram_matrix = mesh.stiffness()[mesh.interior][:, mesh.interior].toarray()
             self.gram_cholesky = torch.linalg.cholesky(
                 torch.as_tensor(gram_matrix, dtype=dtype, device=device)
@@ -44,7 +44,7 @@ class Objective:
             raise ValueError(method)
 
     def weak_residual(self, y_theta, x):
-        """Return r_j = a(y_theta, phi_j) - ell(phi_j), book (2.36), (2.40)."""
+        """Return r_j = a(y_theta, phi_j) - ell(phi_j), book (2.43), (2.47)."""
         grad_y_theta = gradient(y_theta, x).reshape(*self.shape, self.problem.dim)
         element_residual = torch.einsum(
             "eq,eqd,ead->ea", self.weights.reshape(self.shape), grad_y_theta, self.grad_phi,
@@ -57,11 +57,11 @@ class Objective:
         x = self.x.detach().requires_grad_(True)
         y_theta = model(x)
         if self.method == "pinn":
-            # J_PINN, book (2.11): the boundary term vanishes by construction.
+            # J_PINN, book (2.12): the boundary term vanishes by construction.
             strong_residual = -laplacian(y_theta, x) - self.f
             return (self.weights * strong_residual.square()).sum()
         if self.method == "ritz":
-            # E(y_theta), book (2.29)--(2.32): minimize energy, not its square.
+            # E(y_theta), book (2.35), (2.37): minimize energy, not its square.
             grad_y_theta = gradient(y_theta, x)
             return (
                 self.weights * (0.5 * grad_y_theta.square().sum(-1, keepdim=True) - self.f * y_theta)

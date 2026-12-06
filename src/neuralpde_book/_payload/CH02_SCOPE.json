@@ -1,0 +1,476 @@
+{
+  "schema": "chapter2-current-manuscript-v1",
+  "chapter": "2",
+  "review_date": "2026-12-04",
+  "book_sha256": "2c29ac1fc2b3329b843f697f06bb7a419c16a4a974d6b33704c12e407964d9cb",
+  "book_pdf_pages": 128,
+  "legacy_mapping_sha256": "891e18b930bdd42b98e55ffeb349e54cafcfd6792501384b806aa5454896a592",
+  "note": "Current Chapter 2 leaf-section mapping from the verified 2026-11-30 manuscript. Historical training identities and results remain unchanged; this mapping does not certify new training or continuum guarantees. Fusion supplement: additional source coverage is explicitly separated from retained accepted experiments and pending formal scientific accuracy.",
+  "rows": [
+    {
+      "subsection": "2.1",
+      "section": "2.1: Introduction, p. 7-8",
+      "coverage": "workflow covered",
+      "source_paths": [
+        "docs/CH02_READING_ZH.md"
+      ],
+      "implementation": "The Chapter 2 guide links deterministic Poisson PINN, Deep Ritz, finite-test VPINN and classical references, with a separate obstacle Prox-PINN supplement.",
+      "boundary": "Overview rather than a separately trained algorithm.",
+      "equations": [],
+      "pdf_pages": [
+        13,
+        14
+      ],
+      "printed_pages": [
+        7,
+        8
+      ],
+      "code_anchors": []
+    },
+    {
+      "subsection": "2.2.1",
+      "section": "2.2.1: A Common Numerical Template, p. 9-10",
+      "coverage": "representative case",
+      "source_paths": [
+        "src/neuralpde_ch02/mesh.py",
+        "src/neuralpde_ch02/fem.py",
+        "src/neuralpde_ch02/problems.py"
+      ],
+      "implementation": "One- and two-dimensional Poisson examples use the unit diffusion specialization kappa=1, beta=gamma=0, consistent P1 FEM geometry, quadrature and boundary lifting.",
+      "boundary": "Poisson with kappa=1, beta=gamma=0; P1 FEM. No general convection/reaction or FD/FV/spectral baseline.",
+      "equations": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.6"
+      ],
+      "pdf_pages": [
+        15,
+        16
+      ],
+      "printed_pages": [
+        9,
+        10
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/mesh.py",
+          "line": 13,
+          "anchor": "class Mesh:"
+        },
+        {
+          "path": "src/neuralpde_ch02/fem.py",
+          "line": 9,
+          "anchor": "def solve(problem, n, order=6):"
+        },
+        {
+          "path": "src/neuralpde_ch02/problems.py",
+          "line": 14,
+          "anchor": "class Poisson:"
+        }
+      ]
+    },
+    {
+      "subsection": "2.2.2",
+      "section": "2.2.2: Neural Networks as Trainable Representations, p. 10-11",
+      "coverage": "implemented",
+      "source_paths": [
+        "src/neuralpde_ch02/models.py"
+      ],
+      "implementation": "A smooth Tanh coordinate MLP uses physical-coordinate automatic differentiation, input scaling and a Dirichlet lifting/output factor.",
+      "boundary": "Tanh coordinate MLP with differentiable physical-coordinate derivatives and Dirichlet lifting.",
+      "equations": [
+        "2.7",
+        "2.8"
+      ],
+      "pdf_pages": [
+        16,
+        17
+      ],
+      "printed_pages": [
+        10,
+        11
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/models.py",
+          "line": 11,
+          "anchor": "def _gradient_result(y, x):"
+        }
+      ]
+    },
+    {
+      "subsection": "2.3.1",
+      "section": "2.3.1: Vanilla PINNs, p. 12-13",
+      "coverage": "implemented with declared variant",
+      "source_paths": [
+        "src/neuralpde_ch02/objectives.py"
+      ],
+      "implementation": "Strong PDE residual is minimized using weighted deterministic quadrature and hard essential boundary conditions; one and two dimensions share the declared representation and budgets.",
+      "boundary": "Weighted deterministic quadrature strong residual, hard BC. Not a soft-boundary or Monte Carlo comparison.",
+      "equations": [
+        "2.9",
+        "2.10",
+        "2.11",
+        "2.12",
+        "2.13",
+        "2.14"
+      ],
+      "pdf_pages": [
+        18,
+        19
+      ],
+      "printed_pages": [
+        12,
+        13
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/objectives.py",
+          "line": 56,
+          "anchor": "def __call__(self, model):"
+        }
+      ]
+    },
+    {
+      "subsection": "2.3.2",
+      "section": "2.3.2: PINN Modifications and Training Issues, p. 13-15",
+      "coverage": "retained core / experimental extension",
+      "source_paths": [
+        "src/neuralpde_ch02/models.py",
+        "src/neuralpde_ch02/training.py",
+        "chapters/ch02_adaptive/solver.py",
+        "chapters/ch02_gpinn/objective.py"
+      ],
+      "implementation": "Retained core: Hard boundary lifting, smooth activations, coordinate scaling and Adam followed by L-BFGS are implemented with seed and optimizer journals. Added representative: Added one-dimensional paired RAR/fixed sampling and gPINN residual-gradient examples.",
+      "boundary": "Representative extensions; formal accuracy acceptance pending. Adaptive loss weighting and Nitsche remain absent.",
+      "equations": [
+        "2.15",
+        "2.16"
+      ],
+      "pdf_pages": [
+        19,
+        20,
+        21
+      ],
+      "printed_pages": [
+        13,
+        14,
+        15
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/models.py",
+          "line": 11,
+          "anchor": "def _gradient_result(y, x):"
+        },
+        {
+          "path": "src/neuralpde_ch02/training.py",
+          "line": 27,
+          "anchor": "def save_json(path, data):"
+        }
+      ],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "2.3.3",
+      "section": "2.3.3: Error Analysis for Residual-Based Neural PDE Solvers, p. 16-21",
+      "coverage": "empirical diagnostics not theory certificate",
+      "source_paths": [
+        "src/neuralpde_ch02/metrics.py",
+        "src/neuralpde_ch02/training.py"
+      ],
+      "implementation": "Independent quadrature, physical residuals, analytic/FEM reference errors, energy checks and saved training counters provide empirical diagnostics.",
+      "boundary": "Independent quadrature/reference errors and journals. No global approximation or optimization infimum/statistical certificate.",
+      "equations": [
+        "(2.17)-(2.34)"
+      ],
+      "pdf_pages": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "printed_pages": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/metrics.py",
+          "line": 10,
+          "anchor": "def error_metrics(problem, x, weights, y_approx, grad_y_approx):"
+        },
+        {
+          "path": "src/neuralpde_ch02/training.py",
+          "line": 27,
+          "anchor": "def save_json(path, data):"
+        }
+      ]
+    },
+    {
+      "subsection": "2.4.1",
+      "section": "2.4.1: Deep Ritz Methods, p. 21-23",
+      "coverage": "implemented",
+      "source_paths": [
+        "src/neuralpde_ch02/objectives.py",
+        "src/neuralpde_ch02/metrics.py"
+      ],
+      "implementation": "Deep Ritz directly minimizes the Poisson energy, and the evaluation checks the matching-boundary energy-gap identity. The one-dimensional affine boundary lift is an explicit extension of the homogeneous example.",
+      "boundary": "Direct energy minimization; matching-BC energy gap identity. 1D affine lift is a declared extension of homogeneous example.",
+      "equations": [
+        "(2.35)-(2.41)"
+      ],
+      "pdf_pages": [
+        27,
+        28,
+        29
+      ],
+      "printed_pages": [
+        21,
+        22,
+        23
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/objectives.py",
+          "line": 56,
+          "anchor": "def __call__(self, model):"
+        },
+        {
+          "path": "src/neuralpde_ch02/metrics.py",
+          "line": 10,
+          "anchor": "def error_metrics(problem, x, weights, y_approx, grad_y_approx):"
+        }
+      ]
+    },
+    {
+      "subsection": "2.4.2",
+      "section": "2.4.2: Weak and Petrov-Galerkin Neural Residual Methods, p. 23-25",
+      "coverage": "retained core / experimental extension",
+      "source_paths": [
+        "src/neuralpde_ch02/objectives.py",
+        "chapters/ch02_wan/core.py"
+      ],
+      "implementation": "Retained core: The neural trial is paired with interior P1-hat test functions; a stiffness Gram solve measures the finite-test dual residual norm associated with (2.47). Added representative: Added a one-dimensional WAN with a trainable RBF test family and independent weak-quotient diagnostics.",
+      "boundary": "The finite-test VPINN remains the accepted baseline. WAN is an added representative; no uniform inf-sup or formal accuracy certificate is claimed.",
+      "equations": [
+        "(2.42)-(2.50)"
+      ],
+      "pdf_pages": [
+        29,
+        30,
+        31
+      ],
+      "printed_pages": [
+        23,
+        24,
+        25
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/objectives.py",
+          "line": 46,
+          "anchor": "def weak_residual(self, y_theta, x):"
+        }
+      ],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "2.4.3",
+      "section": "2.4.3: Comparison with Vanilla PINNs, p. 26-27",
+      "coverage": "implemented experiment",
+      "source_paths": [
+        "chapters/ch02/configs/full.json",
+        "docs/CH02_EXPERIMENTS.md"
+      ],
+      "implementation": "Eighteen neural runs and eight deterministic FEM solves provide the declared PINN/Ritz/VPINN comparison with common representations, seeds and nominal budgets.",
+      "boundary": "18 neural runs,8 FEM solves, common representation/seeds/nominal budgets; not equal actual objective work or an architecture-family ranking.",
+      "equations": [
+        "Figure 2.2",
+        "Table 2.2"
+      ],
+      "pdf_pages": [
+        32,
+        33
+      ],
+      "printed_pages": [
+        26,
+        27
+      ],
+      "code_anchors": []
+    },
+    {
+      "subsection": "2.5",
+      "section": "2.5: Neural Network Methods for Elliptic Variational Inequalities, p. 27",
+      "coverage": "retained core / experimental extension",
+      "source_paths": [
+        "src/neuralpde_ch02/obstacle_objectives.py",
+        "src/neuralpde_ch02/obstacle_problems.py",
+        "src/neuralpde_ch02/obstacle_fem.py",
+        "experiments/ch02_obstacle_v1/README.md",
+        "chapters/ch02_vi/core.py",
+        "chapters/ch02_vi/training.py"
+      ],
+      "implementation": "Retained core: The supplement implements only a lower-obstacle strong pointwise Prox-PINN: min((y-psi)/tau,-Delta y-f), one-dimensional analytic contact, two-dimensional P1 obstacle reference, feasibility/complementarity, budget recovery and independent reload auditing. Added representative: Added a separate one-dimensional obstacle/L1 proximal-residual representative with stable normalization and complete-run journals.",
+      "boundary": "The accepted 1D/2D obstacle Prox-PINN remains separate. New VI examples do not replace its models or audits. General gradient-constrained VIs remain absent; new-method scientific acceptance is pending.",
+      "equations": [
+        "2.51",
+        "2.52",
+        "2.53"
+      ],
+      "pdf_pages": [
+        33
+      ],
+      "printed_pages": [
+        27
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/obstacle_objectives.py",
+          "line": 12,
+          "anchor": "def projected_residual(y, q, psi, tau):"
+        },
+        {
+          "path": "src/neuralpde_ch02/obstacle_problems.py",
+          "line": 15,
+          "anchor": "class ObstaclePoisson:"
+        },
+        {
+          "path": "src/neuralpde_ch02/obstacle_fem.py",
+          "line": 15,
+          "anchor": "def _lumped_mass(mesh):"
+        }
+      ],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "2.6.1",
+      "section": "2.6.1: Domain Decomposition, Multiscale Features, and Mixed Forms, p. 28-30",
+      "coverage": "representative implementation / scientific acceptance pending",
+      "source_paths": [
+        "chapters/ch02_structured/solver.py"
+      ],
+      "implementation": "Added one-dimensional XPINN/interface, multiscale-feature and state/flux mixed representatives.",
+      "boundary": "Restricted teaching examples: explicit features contain the manufactured exact solution and the extra neural component is amplitude limited. This is not evidence of general architecture superiority; formal acceptance pending.",
+      "equations": [
+        "2.54",
+        "2.55",
+        "2.56"
+      ],
+      "pdf_pages": [
+        34,
+        35,
+        36
+      ],
+      "printed_pages": [
+        28,
+        29,
+        30
+      ],
+      "code_anchors": [],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "2.6.2",
+      "section": "2.6.2: Architectures, Regularization, and Training Dynamics, p. 30-31",
+      "coverage": "partial",
+      "source_paths": [
+        "src/neuralpde_ch02/models.py",
+        "src/neuralpde_ch02/training.py",
+        "experiments/ch02_obstacle_v1/tau_sensitivity.py"
+      ],
+      "implementation": "The supported Tanh architecture, initialization/seeds, optimizer journals and a separate three-tau obstacle sensitivity study expose selected representation and training choices.",
+      "boundary": "Fixed Tanh architecture, initialization/seeds, optimizer journals, tau sensitivity. No architecture sweep/residual network/SIREN/parameter regularization study.",
+      "equations": [
+        "2.57",
+        "2.58",
+        "2.59"
+      ],
+      "pdf_pages": [
+        36,
+        37
+      ],
+      "printed_pages": [
+        30,
+        31
+      ],
+      "code_anchors": [
+        {
+          "path": "src/neuralpde_ch02/models.py",
+          "line": 11,
+          "anchor": "def _gradient_result(y, x):"
+        },
+        {
+          "path": "src/neuralpde_ch02/training.py",
+          "line": 27,
+          "anchor": "def save_json(path, data):"
+        },
+        {
+          "path": "experiments/ch02_obstacle_v1/tau_sensitivity.py",
+          "line": 17,
+          "anchor": "def sha(path):"
+        }
+      ]
+    },
+    {
+      "subsection": "2.6.3",
+      "section": "2.6.3: Data-Augmented Formulations, p. 31-32",
+      "coverage": "representative implementation / scientific acceptance pending",
+      "source_paths": [
+        "chapters/ch02_structured/solver.py"
+      ],
+      "implementation": "Added clean/noisy observation training representatives with saved observations and checked optimizer journals.",
+      "boundary": "This is state fitting in the declared one-dimensional family. General inverse-coefficient identification and formal accuracy acceptance are not established.",
+      "equations": [
+        "2.60",
+        "2.61",
+        "2.62"
+      ],
+      "pdf_pages": [
+        37,
+        38
+      ],
+      "printed_pages": [
+        31,
+        32
+      ],
+      "code_anchors": [],
+      "extension_acceptance": "pending_formal_scientific_validation"
+    },
+    {
+      "subsection": "2.7",
+      "section": "2.7: Concluding Discussion: Advantages and Limitations, p. 32-34",
+      "coverage": "workflow covered",
+      "source_paths": [
+        "docs/CH02_READING_ZH.md",
+        "docs/CH02_EXPERIMENTS.md"
+      ],
+      "implementation": "The reading guide and experiment protocol explain empirical accuracy, reference quality, costs and limitations across the supported Chapter 2 workflows.",
+      "boundary": "References, empirical limits and measured costs support workflow. Algorithm2.1 is not another trainable solver.",
+      "equations": [
+        "Table 2.3",
+        "Algorithm 2.1"
+      ],
+      "pdf_pages": [
+        38,
+        39,
+        40
+      ],
+      "printed_pages": [
+        32,
+        33,
+        34
+      ],
+      "code_anchors": []
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": "ch03-strong-operator-v2",
+  "purpose": "standalone_strong_form_operator_representative",
+  "objective": "eq_3.38_discrete_strong",
+  "input_distribution": "smooth_cosine_reaction_k4_uniform_coefficients_v1",
+  "coefficient_field": {
+    "base": 1.25,
+    "amplitude": 0.25,
+    "modes": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "parameter_low": -1.0,
+    "parameter_high": 1.0
+  },
+  "model_family": "coordinate_deeponet_hard_dirichlet_v1",
+  "grid_n": 64,
+  "epsilon": 0.01,
+  "boundary_weight": 1.0,
+  "data_weight": 0.0,
+  "bulk_quadrature": "interior_voronoi_rectangle_boundary_cover_v1",
+  "boundary_quadrature": "composite_trapezoid_unique_corners_weight_h",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "validation_seed": 211,
+  "heldout_seed": 307,
+  "train_inputs": 128,
+  "validation_inputs": 32,
+  "heldout_inputs": 32,
+  "independent_grids": [
+    32,
+    64,
+    128
+  ],
+  "batch_size": 16,
+  "eval_batch_size": 4,
+  "epochs": 800,
+  "learning_rate": 0.001,
+  "width": 64,
+  "latent_dim": 64,
+  "acceptance": {
+    "require_finite_bulk_and_boundary": true,
+    "require_reload_identity": true,
+    "require_unseen_input_evaluation": true,
+    "require_independent_grid_evaluation": true,
+    "require_same_continuous_inputs_across_grids": true
+  },
+  "scientific_profile": "ch03-strong-independent-fd-v1",
+  "refinement": {
+    "steps": 60,
+    "max_iter": 20,
+    "max_eval": 40,
+    "history_size": 50,
+    "learning_rate": 1.0,
+    "tolerance_grad": 1E-07,
+    "tolerance_change": 1E-10
+  }
+}

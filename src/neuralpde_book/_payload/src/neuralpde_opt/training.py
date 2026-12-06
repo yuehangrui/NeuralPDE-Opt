@@ -15,6 +15,7 @@ import time
 import numpy as np
 import scipy
 import torch
+from book_checkpoint_io import load_checkpoint as load_data_checkpoint
 from .problems import Poisson
 from .mesh import make_mesh
 from .models import CoordinateMLP
@@ -81,7 +82,7 @@ def run_one(config, dim, method, seed, output, device):
     state = dict(adam_done=0, lbfgs_done=0, training_seconds=0., objective_evaluations=0,
                  history=[], config_id=config_id)
     if checkpoint.exists():
-        saved = torch.load(checkpoint, map_location=device, weights_only=False)
+        saved = load_data_checkpoint(checkpoint, map_location=device)
         if saved["progress"]["config_id"] != config_id:
             raise ValueError(f"Configuration differs from checkpoint: {out}")
         model.load_state_dict(saved["model"])

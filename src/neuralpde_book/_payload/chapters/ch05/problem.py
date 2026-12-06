@@ -1,7 +1,7 @@
 """Elliptic box example from ocpde_dl/pinn/elliptic_cc.py; physical p=alpha*q.
 
 Book/code notation:
-Book (5.1)-(5.8): y is state, u is box-constrained control, p is physical adjoint, q=p/alpha, and u=projection(-q). state_cap is psi in the separate CNP problem.
+Book (5.1)-(5.4), (5.8)-(5.9): y is state, u is box-constrained control, and p is physical adjoint. Historical Problem.q returns the scaled physical adjoint q_scaled=p/alpha, giving u=projection(-q_scaled). It differs from the observation-space q in book PDOL/iUzawa (5.18)-(5.20). state_cap is psi in the separate CNP problem.
 """
 
 from dataclasses import dataclass

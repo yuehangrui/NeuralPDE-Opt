@@ -1,0 +1,46 @@
+{
+  "name": "smoke",
+  "seeds": [
+    0
+  ],
+  "taus": [
+    0.1
+  ],
+  "adam_steps": 4,
+  "lbfgs_steps": 3,
+  "lbfgs_block": 3,
+  "log_every": 4,
+  "learning_rate": 0.001,
+  "quadrature_order": 4,
+  "validation_order": 6,
+  "problems": {
+    "1": {
+      "width": 8,
+      "depth": 2,
+      "train_n": 4,
+      "validation_n": 9
+    },
+    "2": {
+      "width": 8,
+      "depth": 2,
+      "train_n": 4,
+      "validation_n": 9
+    }
+  },
+  "fem_levels": {
+    "1": [
+      8,
+      16,
+      32
+    ],
+    "2": [
+      4,
+      8,
+      16
+    ]
+  },
+  "reference_validation_n": {
+    "1": 33,
+    "2": 17
+  }
+}

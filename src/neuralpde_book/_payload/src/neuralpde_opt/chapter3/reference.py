@@ -5,11 +5,66 @@ from the public observation grid. The shared Chapter 2 mesh is reused unchanged.
 """
 
 from dataclasses import dataclass
+from numbers import Integral
 import time
 import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
 from ..mesh import make_mesh
+
+
+# A norm floor, rather than a squared-norm floor. Exact zero errors remain zero.
+RELATIVE_NORM_FLOOR = 1e-14
+
+
+def finite_vector_norm(values):
+    """Preserve ordinary Euclidean norms; rescale only unsafe magnitudes."""
+    values = np.asarray(values, dtype=np.float64)
+    if not np.isfinite(values).all():
+        raise ValueError('Cannot measure a non-finite residual')
+    scale = float(np.max(np.abs(values), initial=0.))
+    with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+        result = float(np.linalg.norm(values))
+    if scale and (not np.isfinite(result) or scale < np.sqrt(np.finfo(float).tiny)):
+        with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+            result = float(scale*np.linalg.norm(values/scale))
+    if not np.isfinite(result):
+        raise ValueError('Residual norm is not representable in float64')
+    return result
+
+
+def _weighted_relative(error, target, weights):
+    """P1 quadrature relative norm with a shared zero/tiny-reference policy."""
+    if not np.isfinite(error).all() or not np.isfinite(target).all():
+        raise ValueError('Non-finite reference comparison field')
+    with np.errstate(over='ignore', under='ignore', invalid='ignore', divide='ignore'):
+        numerator = np.sum(weights*error**2)
+        denominator = np.sum(weights*target**2)
+        ordinary = np.sqrt(numerator/denominator)
+    # Keep the previous arithmetic for ordinary positive reference norms.
+    error_scale = float(np.max(np.abs(error), initial=0.))
+    target_scale = float(np.max(np.abs(target), initial=0.))
+    if (np.isfinite(numerator) and np.isfinite(denominator)
+            and denominator >= RELATIVE_NORM_FLOOR**2 and np.isfinite(ordinary)
+            and (error_scale == 0 or error_scale >= np.sqrt(np.finfo(float).tiny))
+            and (target_scale == 0 or target_scale >= np.sqrt(np.finfo(float).tiny))):
+        return float(ordinary)
+
+    def norm(values):
+        scale = float(np.max(np.abs(values), initial=0.))
+        if not scale:
+            return 0.
+        with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+            result = float(scale*np.sqrt(np.sum(weights*(values/scale)**2)))
+        if not np.isfinite(result) or result == 0:
+            raise ValueError('Reference comparison norm is not representable in float64')
+        return result
+
+    with np.errstate(over='ignore', invalid='ignore'):
+        relative = norm(error)/max(norm(target), RELATIVE_NORM_FLOOR)
+    if not np.isfinite(relative):
+        raise ValueError('Relative reference error is not representable in float64')
+    return float(relative)
 
 
 @dataclass
@@ -88,17 +143,44 @@ def evaluate_p1(values, n, points):
 
 
 def compare_p1(values, n, reference, order=3):
-    """Integrated L2 and gradient difference on the finer triangulation."""
+    """Integrated differences on a uniform finer grid resolving the coarse grid.
+
+    Both relative norms use RELATIVE_NORM_FLOOR for zero/tiny references.
+    Nonnested grids are rejected because fine quadrature would miss coarse
+    gradient jumps; no inaccurate common-refinement claim is made.
+    """
+    fine_n = getattr(reference.mesh, 'n', None)
+    if (isinstance(n, bool) or not isinstance(n, Integral) or n < 1
+            or isinstance(fine_n, bool) or not isinstance(fine_n, Integral) or fine_n < 1
+            or n > fine_n or fine_n % n):
+        raise ValueError('P1 comparison requires positive integer nested coarse <= fine grids')
+    if isinstance(order, bool) or not isinstance(order, Integral) or order < 1:
+        raise ValueError('Comparison quadrature order must be a positive integer')
+    if getattr(reference.mesh, 'dim', None) != 2:
+        raise ValueError('P1 comparison requires a two-dimensional reference mesh')
+    values = np.asarray(values, dtype=np.float64)
+    reference_values = np.asarray(reference.values, dtype=np.float64)
+    if values.shape not in ((n+1, n+1), ((n+1)**2,)) or reference_values.shape not in (
+            (fine_n+1, fine_n+1), ((fine_n+1)**2,)):
+        raise ValueError('P1 comparison needs one value per coarse/reference grid node')
+    if not np.isfinite(values).all() or not np.isfinite(reference_values).all():
+        raise ValueError('P1 comparison values must be finite')
+    values, reference_values = values.reshape(-1), reference_values.reshape(-1)
+    if (reference.mesh.nodes.shape != ((fine_n+1)**2, 2)
+            or reference.mesh.elements.shape != (2*fine_n**2, 3)
+            or not np.isfinite(reference.mesh.nodes).all()
+            or not np.isfinite(reference.mesh.gradients).all()
+            or not np.isfinite(reference.mesh.determinants).all()
+            or np.any(reference.mesh.determinants <= 0)):
+        raise ValueError('Invalid uniform P1 reference geometry')
     p, w, phi = reference.mesh.quadrature(order)
     v, g = evaluate_p1(values, n, p)
-    local = reference.values[reference.mesh.elements]
+    local = reference_values[reference.mesh.elements]
     y = np.einsum("qa,ea->eq", phi, local)
     grad = np.einsum("ea,ead->ed", local, reference.mesh.gradients)[:, None, :]
     return {
-        "relative_l2": float(np.sqrt(np.sum(w * (v - y) ** 2) / np.sum(w * y**2))),
-        "relative_h1_seminorm": float(
-            np.sqrt(np.sum(w[..., None] * (g - grad) ** 2) / np.sum(w[..., None] * grad**2))
-        ),
+        "relative_l2": _weighted_relative(v-y, y, w),
+        "relative_h1_seminorm": _weighted_relative(g-grad, grad, w[..., None]),
     }
 
 
@@ -109,10 +191,8 @@ def analytic_errors(solution, exact, gradient, order=5):
     grad = np.einsum("ea,ead->ed", local, solution.mesh.gradients)[:, None, :]
     true, gt = exact(p), gradient(p)
     return {
-        "relative_l2": float(np.sqrt(np.sum(w * (y - true) ** 2) / np.sum(w * true**2))),
-        "relative_h1_seminorm": float(
-            np.sqrt(np.sum(w[..., None] * (grad - gt) ** 2) / np.sum(w[..., None] * gt**2))
-        ),
+        "relative_l2": _weighted_relative(y-true, true, w),
+        "relative_h1_seminorm": _weighted_relative(grad-gt, gt, w[..., None]),
     }
 
 

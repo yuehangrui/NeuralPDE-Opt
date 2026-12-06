@@ -11,6 +11,7 @@ import numpy as np
 import torch
 from pod import CoefficientNet, coefficient_loss, evaluate_coefficients, reconstruct
 from neuralpde_opt.chapter3.operator_training import evaluate_arrays
+from neuralpde_opt.chapter3.checkpoint_artifacts import validate_run_artifacts
 
 
 def sha(path):
@@ -35,7 +36,7 @@ def save(path, value):
     os.replace(temp, path)
 
 
-def validate_completed(path):
+def validate_completed(path, expected_identity=None):
     path = Path(path)
     cert = json.loads((path / "COMPLETE").read_text())
     if cert["manifest_sha256"] != sha(path / "manifest.json"):
@@ -43,6 +44,7 @@ def validate_completed(path):
     for name, digest in json.loads((path / "manifest.json").read_text()).items():
         if Path(name).is_absolute() or ".." in Path(name).parts or sha(path / name) != digest:
             raise ValueError("Completed run changed: " + name)
+    validate_run_artifacts(path, expected_identity, require_complete=True)
     return json.loads((path / "metrics.json").read_text())
 
 
@@ -55,8 +57,10 @@ def train_one(path, config, arrays, scales_np, rank, seed, identity, resume=Fals
         if json.loads((path / "identity.json").read_text()) != run_identity:
             raise ValueError("Run identity changed")
         if (path / "COMPLETE").exists():
-            validate_completed(path)
+            validate_completed(path, run_identity)
             return torch.load(path / "last.pt", weights_only=True)
+        if not (path / 'last.pt').is_file():
+            raise ValueError('No committed last.pt; use a new run directory for a deterministic restart, not exact resume')
     else:
         path.mkdir(parents=True, exist_ok=False)
         dump(path / "identity.json", run_identity)
@@ -87,9 +91,10 @@ def train_one(path, config, arrays, scales_np, rank, seed, identity, resume=Fals
         "identity": run_identity,
     }
     if resume:
-        state = torch.load(path / "last.pt", weights_only=True)
-        if state["identity"] != run_identity:
-            raise ValueError("Checkpoint identity changed")
+        state = validate_run_artifacts(path, run_identity, config['epochs'], repair=True,
+            save=save, dump=dump, model_template=model.state_dict(),
+            expected_steps=torch.load(path / 'last.pt', map_location='cpu', weights_only=True)['epoch']
+                           * math.ceil(len(train['x']) / config['batch_size']))
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         schedule.load_state_dict(state["scheduler"])
@@ -99,6 +104,14 @@ def train_one(path, config, arrays, scales_np, rank, seed, identity, resume=Fals
     if not state["epoch"] <= end <= config["epochs"]:
         raise ValueError("Invalid stopping epoch")
     elapsed = state["elapsed_seconds"]
+    if not resume:
+        # Commit the exact seeded starting state before the first update. None
+        # of these snapshots or writes draws a random number.
+        state.update(model=copy.deepcopy(model.state_dict()), optimizer=opt.state_dict(),
+                     scheduler=schedule.state_dict(), generator_state=generator.get_state(),
+                     torch_rng=torch.get_rng_state())
+        save(path / 'last.pt', state)
+        dump(path / 'history.json', state['history'])
     start = time.perf_counter()
     for epoch in range(state["epoch"] + 1, end + 1):
         model.train()
@@ -169,6 +182,11 @@ def train_one(path, config, arrays, scales_np, rank, seed, identity, resume=Fals
 
 def finish_one(path, state, config, arrays, basis, rank, data, geometry):
     path = Path(path)
+    validate_run_artifacts(path, {**state['identity'], 'config': config, 'rank': rank},
+                           config['epochs'], state=state, require_complete=True,
+                           expected_steps=config['epochs'] * math.ceil(len(arrays['train']['x']) / config['batch_size']))
+    if (path / 'COMPLETE').exists():
+        return validate_completed(path, {**state['identity'], 'config': config, 'rank': rank})
     expected = config["epochs"] * math.ceil(len(arrays["train"]["x"]) / config["batch_size"])
     if state["epoch"] != config["epochs"] or state["optimizer_steps"] != expected:
         raise RuntimeError("Incomplete optimizer budget")

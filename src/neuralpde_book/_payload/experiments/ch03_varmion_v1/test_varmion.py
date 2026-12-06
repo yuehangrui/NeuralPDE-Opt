@@ -4,11 +4,79 @@ import numpy as np
 import torch
 from model import VariationalMap,UnstructuredMap,structure_checks,fit_uncentered_pod
 from data import CFField,parameters
+from load_channels import assemble_top_neumann_load, project_load_channels, solve_top_neumann_reference
 from train_coeff import fit
 from neuralpde_opt.chapter3.reference import save_geometry
 from neuralpde_opt.chapter3.operator_training import P1Geometry
+from neuralpde_opt.mesh import make_mesh
+
+
+class ConstantReactionSource:
+    def __init__(self, source):self.value=float(source)
+    def reaction(self, points):return np.ones(points.shape[:-1],dtype=np.float64)
+    def source(self, points):return np.full(points.shape[:-1],self.value,dtype=np.float64)
 
 class VarMiONTests(unittest.TestCase):
+    def test_varmion_two_load_channels_preserve_q_zero_api_and_superpose(self):
+        rng=np.random.default_rng(6)
+        c=torch.as_tensor(rng.uniform(.5,1.5,size=(4,65,65)),dtype=torch.float32)
+        zf=torch.as_tensor(rng.normal(size=(4,5)),dtype=torch.float32)
+        zq=torch.as_tensor(rng.normal(size=(4,5)),dtype=torch.float32)
+        model=VariationalMap(1.,.2,np.eye(5),width=8).eval()
+        old=model(c,zf)
+        torch.testing.assert_close(model(c,z=zf),old,rtol=0,atol=0)
+        torch.testing.assert_close(model(c,zf,torch.zeros_like(zq)),old,rtol=0,atol=0)
+        torch.testing.assert_close(model(c,zf,zq),model(c,zf)+model(c,zq),rtol=1e-6,atol=1e-6)
+        with self.assertRaises(ValueError):model(c,zf,zq[:,:-1])
+
+    def test_linear_top_flux_has_analytic_positive_p1_boundary_load(self):
+        mesh=make_mesh(2,2)
+        # q(x)=2x on the top edge. Integrating q times each edge P1 trace
+        # gives the global nodal loads (1/12, 1/2, 5/12) at x=(0,1/2,1).
+        load=assemble_top_neumann_load(mesh,np.array([0.0,1.0,2.0]))
+        top=np.array([2,5,8])
+        np.testing.assert_allclose(load[top],np.array([1/12,1/2,5/12]),rtol=0,atol=2e-15)
+        self.assertTrue(np.all(load[top] > 0.0))
+        self.assertAlmostEqual(float(load.sum()),1.0,places=14)
+
+    def test_neumann_load_assembly_and_p1_projection_are_linear(self):
+        mesh=make_mesh(2,6)
+        q1=np.ones(mesh.n+1,dtype=np.float64)
+        q2=np.linspace(-.5,1.5,mesh.n+1)
+        b1=assemble_top_neumann_load(mesh,q1)
+        b2=assemble_top_neumann_load(mesh,q2)
+        both=assemble_top_neumann_load(mesh,q1+q2)
+        np.testing.assert_allclose(both,b1+b2,rtol=0,atol=2e-15)
+        self.assertAlmostEqual(float(b1.sum()),1.0,places=14)
+        top=np.isclose(mesh.nodes[:,1],1.0)
+        self.assertGreater(float(np.linalg.norm(b1[top])),0.0)
+        np.testing.assert_array_equal(b1[~top],0.0)
+
+        free=(mesh.nodes[:,0]>0)&(mesh.nodes[:,0]<1)&(mesh.nodes[:,1]>0)
+        basis=np.eye(len(mesh.nodes),dtype=np.float64)[:,free]
+        zf,zq=project_load_channels(basis,np.ones(len(mesh.nodes)),b1)
+        zf_both,zq_both=project_load_channels(basis,2*np.ones(len(mesh.nodes)),b1+b2)
+        zf_expected,zq_expected=project_load_channels(
+            basis,np.ones(len(mesh.nodes)),b1
+        )
+        zq_second=project_load_channels(basis,np.zeros(len(mesh.nodes)),b2)[1]
+        np.testing.assert_allclose(zf_both,2*zf_expected,rtol=0,atol=1e-14)
+        np.testing.assert_allclose(zq_both,zq_expected+zq_second,rtol=0,atol=1e-14)
+        self.assertGreater(float(np.linalg.norm(zq)),0.0)
+
+    def test_mixed_reference_solution_is_linear_in_volume_and_boundary_loads(self):
+        n=6
+        q1=np.ones(n+1,dtype=np.float64)
+        q2=np.linspace(0.0,1.0,n+1)
+        y_f=solve_top_neumann_reference(ConstantReactionSource(1.0),n).values
+        y_q1=solve_top_neumann_reference(ConstantReactionSource(0.0),n,q1).values
+        y_q2=solve_top_neumann_reference(ConstantReactionSource(0.0),n,q2).values
+        y_fq=solve_top_neumann_reference(ConstantReactionSource(1.0),n,q1+q2)
+        np.testing.assert_allclose(y_fq.values,y_f+y_q1+y_q2,rtol=1e-11,atol=1e-12)
+        self.assertGreater(float(np.linalg.norm(y_q1)),0.0)
+        self.assertGreater(float(np.linalg.norm(y_q2)),0.0)
+        self.assertLess(y_fq.relative_free_residual,1e-11)
+
     def test_exact_source_linearity_and_unstructured_control(self):
         torch.manual_seed(1);c=torch.rand(5,65,65,dtype=torch.float64)+.5;z1=torch.randn(5,4,dtype=torch.float64);z2=torch.randn_like(z1)
         model=VariationalMap(1,.2,np.eye(4),width=8).double();r=structure_checks(model,c,z1,z2)

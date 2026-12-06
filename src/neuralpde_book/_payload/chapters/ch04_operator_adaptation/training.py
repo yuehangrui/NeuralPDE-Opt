@@ -66,11 +66,13 @@ def build(cfg):
 
 
 def load(path, device="cpu", dtype=torch.float64):
+    from book_checkpoint_compat import require_identity
     if dtype != torch.float64:
         raise ValueError("adaptation checkpoints require float64")
     ck = torch.load(path, map_location="cpu", weights_only=True)
-    if ck.get("schema") != "ch04-operator-adaptation-v2" or ck["source_identity"] != identity():
-        raise ValueError("checkpoint schema/source mismatch")
+    if ck.get("schema") != "ch04-operator-adaptation-v2":
+        raise ValueError("checkpoint schema mismatch")
+    require_identity(ck.get("source_identity"), identity(), "ch04-grid", path)
     cfg = Config(**ck["config"])
     cfg.device = device
     model = build(cfg)

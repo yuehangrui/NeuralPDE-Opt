@@ -44,6 +44,26 @@ class OperatorTests(unittest.TestCase):
                 m=SpectralConv(2,12).to(dtype=dtype);x=torch.randn(2,2,h,w,dtype=dtype,requires_grad=True);y=m(x)
                 self.assertEqual(y.shape,x.shape);self.assertEqual(y.dtype,dtype)
                 y.square().sum().backward();self.assertTrue(bool(torch.isfinite(x.grad).all()))
+    def test_fft_clipping_preserves_signed_frequency_weights(self):
+        layer=SpectralConv(1,4).double()
+        with torch.no_grad():
+            layer.w1.zero_();layer.w2.zero_()
+            # This is the stored (-1,+1) coefficient on both grids.
+            layer.w2[0,0,-1,1,0]=1
+        self.assertEqual(set(layer.state_dict()),{'w1','w2'})
+        for h,w in ((16,8),(4,8)):
+            with self.subTest(shape=(h,w)):
+                i=torch.arange(h,dtype=torch.float64)[:,None]/h
+                j=torch.arange(w,dtype=torch.float64)[None,:]/w
+                negative=torch.cos(2*torch.pi*(-i+j))[None,None]
+                positive=torch.cos(2*torch.pi*(i+j))[None,None]
+                torch.testing.assert_close(layer(negative),negative,atol=2e-14,rtol=2e-14)
+                torch.testing.assert_close(layer(positive),torch.zeros_like(positive),atol=2e-14,rtol=0)
+    def test_fft_rejects_invalid_tiny_grids(self):
+        layer=SpectralConv(1,4)
+        for shape in ((1,1,1,8),(1,1,0,8),(1,1,4,0)):
+            with self.subTest(shape=shape),self.assertRaises(ValueError):layer(torch.zeros(shape))
+        with self.assertRaises(ValueError):SpectralConv(1,0)
     def test_six_interfaces_and_backward(self):
         for arch in ('fno','deeponet','fedonet'):
             for role in ('state','kkt'):

@@ -1,0 +1,681 @@
+{
+  "baseline_commit": "1ea96736ad0bdfd16895ca047731beccc2c18d71",
+  "profiles": {
+    "ch03-baseline": {
+      "current_identity": {
+        "src/neuralpde_opt/chapter3/fno.py": "6b72ecb9659ddf1861a59d1f514af41e7863104eac4b5d84a270f2ea845dc519",
+        "src/neuralpde_opt/chapter3/gno.py": "1c99de6907c9a2e9e387c8a7a2bf4dadb923bd38adefcbf587bab9194a6e0e5c",
+        "src/neuralpde_opt/chapter3/operator_training.py": "9618a3561eaa0182f6339d80d06e2ecec5854c4dc4a30c3adb0d8d5c72544abb",
+        "src/neuralpde_opt/chapter3/reaction.py": "49b313994c6a11a3341af1ad7b292a00c2914ea7d79d4b709ef728395f481340",
+        "src/neuralpde_opt/chapter3/reaction_data.py": "93e7e183a8136364475d48c4be4d7479d8e0a3cf1d64c8d635bac86ef8a07245",
+        "src/neuralpde_opt/chapter3/reaction_operators.py": "bc0c4df1c4a9b233e06481b91e8e4fa6b0c97e0b8b338d5b6bd2efeae84e2c4d",
+        "src/neuralpde_opt/chapter3/reaction_training.py": "31c87d0e5cc77d13790c16eb380d3dd6cd5fb2680c4caec78a097be1ad07b41c",
+        "src/neuralpde_opt/chapter3/upstream_operators.py": "842a2123a0ca46c5877bb932c9e49a383020de64d1e3824db213563977c59998",
+        "src/neuralpde_opt/chapter3/upstream_vendor/__init__.py": "7753eda06cf73e72b73e6d278a891d5b37a87d8ed6566757169c5e99023cf02d",
+        "src/neuralpde_opt/chapter3/upstream_vendor/deepxde_core.py": "e0fb109ce9e54af9ac27c30843a01b94159989d13159847fa37cc2217dfd295f",
+        "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_layers.py": "5ae4061c639217b7c622147b819baa9fad6b201a2ee12bf7d6ba4f237b242d19",
+        "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_model.py": "6ba90bba2f5d8a655d86fd4a82d0d9dffec762cd4640da065e89546add5ac77c"
+      },
+      "retained": [
+        {
+          "checkpoint_sha256": [
+            "c5f676aca2517b903897714fd15a409b6e272f0514fea0fdb6187d3d4b784810",
+            "a557b86e91bf1d74657e50afbc17e26e0aef27cef28d12fd44448bc3e4c939e8",
+            "5e2e83c2944a1b4a5ee7b9318f34da96ca629e39d9014e5000455f68b2b7eb48",
+            "559231441f073582c4f3012506cc511a53bdad7afee634b04112ea6bfaa56f7e",
+            "a8e622b1156903b06cf862d3ccb140ce0428a573d21ba83d9a6c006e1aa7715b",
+            "3d5d049c3dde14fb1aafe3ea94b3b4f08fe7f30c767c4919658a8c6ba43def66",
+            "027546fb66e3e07f6a5f2e2bc79afa6aed36a54226b85a43716f50e4a9766dda",
+            "8d2c27d7cfb1f17f14857db1eefa65ead81a972dbf20198ed80da17cd9077b77",
+            "af21e61f7b587af8b151a8b74d37251ba3682847d7c663f05f54b7ae8bfd74f0",
+            "5817a40573adb3e9aa9dd6b815cc9d00155635a5792c4452432357c540620dac",
+            "ff23f575c28ee1f8b4a4f465238d2e4bc4074b6c807e39db2c31b26c8b02bd07",
+            "dcd61fab913abf5be6ecac18558ff9428d22702e51c78b44fbf2e0e9e66d3964"
+          ],
+          "model_paths": [
+            "workspace/results/ch03/reaction_training_v1/seed_0/fno/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_0/deepxde_fourier4/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_0/gno/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_0/galerkin/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_1/fno/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_1/deepxde_fourier4/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_1/gno/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_1/galerkin/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_2/fno/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_2/deepxde_fourier4/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_2/gno/run/best.pt",
+            "workspace/results/ch03/reaction_training_v1/seed_2/galerkin/run/best.pt"
+          ],
+          "recorded_identity": {
+            "src/neuralpde_opt/chapter3/fno.py": "6b72ecb9659ddf1861a59d1f514af41e7863104eac4b5d84a270f2ea845dc519",
+            "src/neuralpde_opt/chapter3/gno.py": "1c99de6907c9a2e9e387c8a7a2bf4dadb923bd38adefcbf587bab9194a6e0e5c",
+            "src/neuralpde_opt/chapter3/operator_training.py": "1b17ea98225abf286e682d33fe987ac9a5454851f3f7950847b78651c2fe7bfa",
+            "src/neuralpde_opt/chapter3/reaction.py": "03c69153b143824fc864e35ac7727bfe6d26accc68e48d28bd603dfb592bf08f",
+            "src/neuralpde_opt/chapter3/reaction_data.py": "93e7e183a8136364475d48c4be4d7479d8e0a3cf1d64c8d635bac86ef8a07245",
+            "src/neuralpde_opt/chapter3/reaction_operators.py": "bc0c4df1c4a9b233e06481b91e8e4fa6b0c97e0b8b338d5b6bd2efeae84e2c4d",
+            "src/neuralpde_opt/chapter3/reaction_training.py": "ffd5e4a59523f7435a1f5b6d75ace93c045203af16c471f75e2bc7bee22de65c",
+            "src/neuralpde_opt/chapter3/upstream_operators.py": "842a2123a0ca46c5877bb932c9e49a383020de64d1e3824db213563977c59998",
+            "src/neuralpde_opt/chapter3/upstream_vendor/__init__.py": "7753eda06cf73e72b73e6d278a891d5b37a87d8ed6566757169c5e99023cf02d",
+            "src/neuralpde_opt/chapter3/upstream_vendor/deepxde_core.py": "e0fb109ce9e54af9ac27c30843a01b94159989d13159847fa37cc2217dfd295f",
+            "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_layers.py": "5ae4061c639217b7c622147b819baa9fad6b201a2ee12bf7d6ba4f237b242d19",
+            "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_model.py": "6ba90bba2f5d8a655d86fd4a82d0d9dffec762cd4640da065e89546add5ac77c"
+          }
+        }
+      ]
+    },
+    "ch04-depth": {
+      "current_identity": {
+        "chapters/ch04_depth/__init__.py": "e3e4407f5d346b29524f3bc0d71efd78f8c43fe6b5cb4eaf381a421ff86f5447",
+        "chapters/ch04_depth/assessment.py": "11e19784a55bdf18c2ab8b03464d7d349be6ee12c271f6e266dad244f5452add",
+        "chapters/ch04_depth/cli.py": "e8cce0461036ae6782fc6c647fd1034322cfdd8c11726fdd5cd252a01c44f09b",
+        "chapters/ch04_depth/common.py": "7397d03aac144cb4618748acfab5de55ba4449ee2493df6ca1ceabae105fde97",
+        "chapters/ch04_depth/test_depth.py": "d395fcf876cde0c1670e6e2958c8a27f62c10cb973346134fe9f0baad8ad91bc",
+        "chapters/ch04_depth/training.py": "a58c4ddf67e2115462dc83223eadb07b432895e760545d08c3a553781143573a",
+        "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+        "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9"
+      },
+      "retained": [
+        {
+          "checkpoint_sha256": [
+            "87137f3c6b03bc4e823863ad571ba060687362a48c57cc4ad3ebd3a4f228aca8",
+            "9137ac4b48767f0427f7f0c0ee9bde3bc9ee199d6faa5fc6754107d9f7267ae8",
+            "7220ed5927e94281fbd6ef58302d24479fe2d91960c10e75f0706bce06b7107d",
+            "cd24e884b65af3ece0d6c1599251b5c01749916d50bfd4d07c8c31c09faceb5e",
+            "a722b79da4fd256722a05f997b6ccf670f52c0051e370194ac1436056ef80947",
+            "60d4ee23738182c4f5695f64cf1c9b5af379af3e980a636fb8315863c4ce7397",
+            "a4d43c24b03fae4dacbcfc7c38c3ce21ef8b94a72986316ba4f86dae02ea6a63",
+            "db37fa28f1fdf7be866df68c8516fb125fa4c54381fbc49060e4574466e0fce1",
+            "af9e1afe97d4b3e1b03fe433c605e90559811c9d23293dfe10dbaa6c440b594c",
+            "dc6b4525de99b56b54b9929af9951ca7a7a82829d5ab376e5d577cd515328e25",
+            "97c3326c750fd8c1bdc5621328f4162d97a9604bb652b551402684c420eac4d8",
+            "ee88b87523bc5ac2c3fc765ff5faec04fec73d170fea78b354c765d0f4f91050"
+          ],
+          "model_paths": [
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_clean_seed0/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_clean_seed1/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_clean_seed2/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_noisy_seed0/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_noisy_seed1/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_noisy_seed2/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_regularized_seed0/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_regularized_seed1/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/fem_regularized_seed2/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/uzawa_seed0/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/uzawa_seed1/best.pt",
+            "workspace/results/ch04/nonlinear_depth_v1/training/uzawa_seed2/best.pt"
+          ],
+          "recorded_identity": {
+            "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9",
+            "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+            "chapters/ch04_depth/__init__.py": "e3e4407f5d346b29524f3bc0d71efd78f8c43fe6b5cb4eaf381a421ff86f5447",
+            "chapters/ch04_depth/assessment.py": "2774d684df0d542c4ff580b44d793f42863d3a8dc638a2b39b547d13bf68dce2",
+            "chapters/ch04_depth/cli.py": "e8cce0461036ae6782fc6c647fd1034322cfdd8c11726fdd5cd252a01c44f09b",
+            "chapters/ch04_depth/common.py": "88a1ccb2db1af9f7b650b735186486ead4282cebe86561118d7605350a446a0f",
+            "chapters/ch04_depth/test_depth.py": "d395fcf876cde0c1670e6e2958c8a27f62c10cb973346134fe9f0baad8ad91bc",
+            "chapters/ch04_depth/training.py": "a58c4ddf67e2115462dc83223eadb07b432895e760545d08c3a553781143573a"
+          }
+        }
+      ]
+    },
+    "ch04-grid": {
+      "current_identity": {
+        "ch04_operator_adaptation/models.py": "1d2a2a543c956b09b56a7567f2c0a95f434d4fd111ebaa2694c88b9f012277a2",
+        "ch04_operator_adaptation/training.py": "39c509435b43317655438daca20def90e7ead3c52da51659b76bec712494bb83",
+        "ch04_operator_learning/models.py": "06d23a97499dd0286d0c3df91e9554a072b9a10dcc938e5e6dcc8fb92de1e039",
+        "ch04_operator_learning/data.py": "298d7fe31defe2e689ecff67a8301391b670a360ffbcaff8fce76528ae4000d0",
+        "ch04_operator_learning/reference.py": "a2b465a313ac5fc000e522069f5fda26906aac1436f56ead5d7823dbfe3d070e",
+        "ch04_operator_learning/training.py": "641b1591bac27ded160d05df26dee042109e8d2ab273dc5de45dd689438121d9",
+        "ch04_adaptation/operator_data.py": "bcbc84a03c3bbcfde37627a33d2b8249abb544789b0dff2c2ec0f5ceb8ac39c9"
+      },
+      "retained": [
+        {
+          "checkpoint_sha256": [
+            "2ebb9fdf66b2d07e9b8f23e690e73a6aba3799cce2cb6e9449940177d38df3db",
+            "82d980ff3543f9593c74fa1bbc0c47200013e28e172dd630c9ed1bac97b9733a",
+            "e733335e17d0ccae9b7d21149a6745cc1bb0bd43dc8ea83cb9c8397c28e50500",
+            "5e6516e441887e34177c6a91999727aa65f83047bab76f45893ec205249510e3",
+            "b08c30d9b4b41eec1d6fad029bf5ccdafebf2139b87daa3491f5dc6b07bff701",
+            "762a0220b2064ae25a43ca350c9870a9b90bab25115c580c7db188568f692176",
+            "ad4391ddea2e281e3c26d6affa7f81cb01d30f8ce0bf9341c6373ab869fe88f4",
+            "e259e680bbbd812ac377ec533d264a3a7546efed10cefe0324bbf6a1e1cfae33",
+            "a169787fb1d7d5a2eef50474bfe8c4cc1888636143f47193a8e34c1f944ff719",
+            "aa17f917f992a6998fb6dcb459d3955a998a4b7c6c1772f27e3cd059cd973f3f",
+            "d61b39d4bb5a2a71942ca899a877808e3bbbd3ebf6383a4a0a5c393369d76686",
+            "2d44cf19b4737e4d9cb90fde4d5efc59f421996e9626e12322db3cb60e8a47d2",
+            "f768a37d7af36124ad70aad74c34dc6e2e294901d3e77ccd8c309394974f5a96",
+            "dbcf0bffe3c1a8af8901ffbb86cdac2e5b33156c259d12316899c48389891189",
+            "1e1a3da27c7e2e0644fe77f0afae1cbaac489bd9f63eb29a95d9da58ea11a50b",
+            "563403b27ff2fcd5d09e1c36244cddda945d2d7c1ae90be96b2db5407b887837",
+            "f4b8ca9e4f3da79bfb76b4d41c8a4767beedb5e6990680b0f10c98cdba6a3bc6",
+            "a479693dec152f4b563ab14ec5aba72cbd7985c4a3532502eaab7b2bd8fb6487",
+            "e58c462210e84da073c7b80c24237ffd73c19014782cd81d9c9810122b067cab",
+            "9138379e650480f451420732f2495acc9f131cfbd7ecf7e55cc4b1b8bb46f0f4",
+            "49c32332391462467c23ab72400ce6f205ee7ece7047dbb15aeaaacc15d7d60b",
+            "1bf63a10a6beb3885f11c9f5d06c9d75ce136bc371bd6c8d793d25111da55417",
+            "ecbcd95c395aabf50562f4881dbdf4a1abd74caebff872e0bfd0664e9213a40b",
+            "29b4c6e86eb032fd37db633064045ce853511e91d40ef6719402f7f822c541d2",
+            "83db0309ce009473f326940d50c51672322ace405364d455b920a97b7014bf34",
+            "869544bb824ad1b12e712d2b6268102f647cd787dfe80df77efcda8632370b21",
+            "dc2433e7b976ee51b1c9fe0df75d79b4b48789695e51f04a7246ec1c99f17788",
+            "2ea350f1605d838ac52175e0bb6b76cbd21e02e5fef12d4159f0391891dc90c7",
+            "72dc8b83c60f71ff276f0e84ce9be054a405296e2316b71e757072df2b8129b2",
+            "6510d110b94016ee70d64470982b8e8164cc224b65f669395255c0d443ba224f",
+            "324ff831271f78f9e26f625cb2d51000b6d0655669fd6915f339ba003e049dfd",
+            "23c50c5b6f8a80781af6dd995537b2100c552b1795947a09c1e33ff0af4e548b",
+            "e99c3eb0ed2f133a1608849f2da573c14b5dbb3f175eaa8c30c988bafd35bc8a",
+            "127957b1af67046cf118b0e9989edcad55ec21d3e98e8878530c91274eb67aaa",
+            "807399917ef1b3253923448fa0a00c182fad05ed2ae63c836864cd7cad9e3f9c",
+            "2d2003311848f3407d2258329cb5e6820906a7971bbbe15ceb161887897dc166"
+          ],
+          "model_paths": [
+            "workspace/results/ch04/unified_delivery_v1/training/fno_state_s0/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_state_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_state_s1/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_state_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_state_s2/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_state_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_kkt_s0/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_kkt_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_kkt_s1/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_kkt_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_kkt_s2/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fno_kkt_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_state_s0/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_state_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_state_s1/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_state_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_state_s2/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_state_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_kkt_s0/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_kkt_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_kkt_s1/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_kkt_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_kkt_s2/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deeponet_kkt_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_state_s0/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_state_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_state_s1/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_state_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_state_s2/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_state_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_kkt_s0/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_kkt_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_kkt_s1/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_kkt_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_kkt_s2/neural_best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fedonet_kkt_s2/best.pt"
+          ],
+          "recorded_identity": {
+            "ch04_adaptation/operator_data.py": "91c0bf619267dc4ac97a95aad7233c6fb1a9ca3c241f211375b7d50f60de79c4",
+            "ch04_operator_adaptation/models.py": "1d2a2a543c956b09b56a7567f2c0a95f434d4fd111ebaa2694c88b9f012277a2",
+            "ch04_operator_adaptation/training.py": "1041af73c355bf3e29d726a886a93d5f93c63865950db4555b4ab4da852ded3b",
+            "ch04_operator_learning/data.py": "298d7fe31defe2e689ecff67a8301391b670a360ffbcaff8fce76528ae4000d0",
+            "ch04_operator_learning/models.py": "c7a4974ec59656e91220c99d41f5c2b4839dd9b8fad8198d0deb7c240dac4630",
+            "ch04_operator_learning/reference.py": "a2b465a313ac5fc000e522069f5fda26906aac1436f56ead5d7823dbfe3d070e",
+            "ch04_operator_learning/training.py": "641b1591bac27ded160d05df26dee042109e8d2ab273dc5de45dd689438121d9"
+          }
+        }
+      ]
+    },
+    "ch04-modal": {
+      "current_identity": {
+        "operators.py": "ca7f14d074854d1b26f218c377872d26ec5729a14fc7ae1af08c8f626be3294a",
+        "operator_models.py": "54983e9ec87ebf2fac742756758af733e90cca39a36b5f25adbfe781353348b9",
+        "operator_data.py": "bcbc84a03c3bbcfde37627a33d2b8249abb544789b0dff2c2ec0f5ceb8ac39c9",
+        "train_operators.py": "725e6a27d0521d902d1ed53a20ad765da0e2c0cdd43975849ddc79fc1f3f8664"
+      },
+      "retained": [
+        {
+          "checkpoint_sha256": [
+            "1b6ab7d055d4ada05d6022c0f5300114449694ba640ca2f086215c51b51cd895",
+            "8c64fbe24903c0b83d3812976001b97d6a9714a69ecafb2b98fbeaf06cc9e5a3",
+            "1ec09587310cea39e57337520cf6c5962bf08c4929d2c5273c925eb65cc822af",
+            "0f1963f312316f3cb283a76b440cdad5e4da3497064d9dc3d4edb0ca2179a1e8",
+            "651b6c4c21722b09d71cf7b60047b366df27508d61d23d84c12b36a2443481c2",
+            "89abb2297d10465eab93be47060b446d514cbe4eadf868103a2a2b88c49b64bb",
+            "1d2757e724a47ac83a01781f9351cb6f5062e46f898e61cad4b7471b84be0420",
+            "501fdc4a5680d98dd62db2f2d5a8c18e64e814d9dd706ae4888318b8b6bd8347",
+            "f60b9f2c9ffbafbfc94d5d762b82e6f8e5d4435111ab8591cdd27698308e1743"
+          ],
+          "model_paths": [
+            "workspace/results/ch04/unified_delivery_v1/training/mimo_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/mimo_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/mimo_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/rb_state_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/rb_state_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/rb_state_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/rb_dino_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/rb_dino_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/rb_dino_s2/best.pt"
+          ],
+          "recorded_identity": {
+            "operator_data.py": "91c0bf619267dc4ac97a95aad7233c6fb1a9ca3c241f211375b7d50f60de79c4",
+            "operator_models.py": "54983e9ec87ebf2fac742756758af733e90cca39a36b5f25adbfe781353348b9",
+            "operators.py": "663a8114aad11dea02c446692a6386c67949f8c00ba867d25fafc684ccca8c54",
+            "train_operators.py": "725e6a27d0521d902d1ed53a20ad765da0e2c0cdd43975849ddc79fc1f3f8664"
+          }
+        }
+      ]
+    },
+    "ch05-delivery": {
+      "current_identity": {
+        "chapters/ch05/__init__.py": "dd032c53cf2030f14fcedd62d690ce35d4aac1fee4c06f0d8c1fb604e7aa8a76",
+        "chapters/ch05/cli.py": "8ca28d36e864da69f5ea02b17f4550353d5379eb5c1fbde5166fbbc90584ca02",
+        "chapters/ch05/common.py": "18d62c167301de02622b290b9eda4dcb930a2990e975137f9d2aba1b99cd942a",
+        "chapters/ch05/data.py": "649ab932b2b5ca156ab727aac82ac3a2f7317e13793d18cc3ac0c56467f49293",
+        "chapters/ch05/evaluation.py": "9fac3d1a52525322066bbe7d914e1a2db21884a5bb248c1fca98449eb4e0d4af",
+        "chapters/ch05/models.py": "f4cd3ed085b0fff66b959e05f68f58bcfd1952155a9d8faeace7f438b36c0f5a",
+        "chapters/ch05/operator_blocks.py": "b56cdd2854560cf69a453e6c4536f4f4c7cf02ea8c5b0a0cccc0563f76d15772",
+        "chapters/ch05/operators.py": "1c07df42bcdde3beb064e3015c44ca52ee63a90b947158073b776b4291d5e10b",
+        "chapters/ch05/problem.py": "1da989b4e061dd1b9b9b8e1758a22cefc7a19b63912de7c6f4abcab68cd7b5d5",
+        "chapters/ch05/reference.py": "495267790b468b1e7c66a2e3d5d1a06c564ace000de0c76b7508a2e0945e7951",
+        "chapters/ch05/test_ch05.py": "7c26ef695c232228e240ec2bef0baaafb1163b5cf5657324612a71ca369a2866",
+        "chapters/ch05/training.py": "b4eb66f65e59ecc4842d3c1f5fb4255c1bfc00a1864a36ce710828c50dd3619a",
+        "chapters/ch05_delivery/common.py": "7a287a19799bc3b0cb8e2baabecae2df4bcca370463de49505117d28c4a5e5f8",
+        "chapters/ch05_delivery/data.py": "f7d40bc725209a717481887bff1ec7704bb3fd94c0e3efcefd36ff1c558d4f66",
+        "chapters/ch05_delivery/training.py": "7e73361b19fd8b2dee56a0d8123d798f16afaab376d08b4f201ede4ca3063f28",
+        "chapters/ch05_delivery/queue.py": "c680d70613dc93f648d84fd1a986af163167d169c2fffe0a091290cbe62f1ca7"
+      },
+      "retained": [
+        {
+          "checkpoint_sha256": [
+            "a5b2142763662e618d963d1c438d8c9836be5b72ca096d858cbe6ebec738cda6",
+            "6ac59a585c48cd2cad41f57bb73485e0b9705396dce0c46ca555ba09b13c4249",
+            "6219d384b358f3b28aed7ba2f4251f4bcd4fddaa185ff6310e1f1c43b1b595ca",
+            "daf3e619ba4a66465824fb7579e28473fb61ea8025998b3c76aafd09e2955585",
+            "56f181796003bf5508b185cde875e40c619d9025d71f5734391eecb955a37570",
+            "db881ebc55d51a979a93950191296b2e7b0031ff8d7211c3c4b2c6e3e99cf011",
+            "c52fa0d9f4176949e0e93f0b24c53e194d4ce15588047b71798b69cad09468b9",
+            "0f5bbc13626d9a57a1d0ab5073e2e9d3fc8511d59325d7930dcf8a5d755eea27",
+            "94f65a0d5155d8145a92ea22df1f216feefc57f353f5627ece3f4651d3bd7372",
+            "01617bbd3347b26c4f5e636acbb53b343834158314fb89d3ac6402660bd0b861",
+            "81dab2b6148b43182b491093bb4dd4e1a973d3f7fa5c4ec20f2313b6af97a826",
+            "895466d1a20a6c6858833674dfe30f165bab999028a182041e838617e69c8485",
+            "f3ad82c46d3efc064ee5e3e5a4bc3ea7970dccdf99875df0ea9ea2acaae0b737",
+            "b58960f33239bf8ab83db19f55f0ef325abe77b5c0d115b091f112cb9a84a698",
+            "5a86096320812a22ff3469d739b39e664ea71bfa39afbc4b1aaef42cba5ceba5",
+            "bfe562189f1610983e67451ece76dc0028a518ac76ca646f415e44add763934c",
+            "09e830944aa4f0f67c6400e656389e6a34f1c76bc56e7eaf372e8e5b47b1a190",
+            "9cc414349c2a72f005e35191a21e0ada2966d672104b383c5cfe4f05df9a04ba",
+            "9e27c0ad77e41d765824ab9805f6c01c8b84bb6b091f8de4356068904687ae09",
+            "6b82baf4c8a6c84d4778185472855a9126f46662cf51d11f76e8dc705aaf6154",
+            "37c071962dab8bf26e5d1a24dcc227e38fbd40449b8f3f48f0de25c527b40387"
+          ],
+          "model_paths": [
+            "workspace/results/ch05/unified_delivery_v1/training/admm_s0/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/admm_s1/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/admm_s2/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/osnn_s0/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/osnn_s1/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/osnn_s2/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/cnp_s0/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/cnp_s1/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/cnp_s2/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/mimo_s0/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/mimo_s1/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/mimo_s2/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/pdol_s0/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/pdol_s1/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/pdol_s2/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/iuzawa_f_s0/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/iuzawa_f_s1/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/iuzawa_f_s2/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/iuzawa_s_s0/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/iuzawa_s_s1/best.pt",
+            "workspace/results/ch05/unified_delivery_v1/training/iuzawa_s_s2/best.pt"
+          ],
+          "recorded_identity": {
+            "chapters/ch05/__init__.py": "dd032c53cf2030f14fcedd62d690ce35d4aac1fee4c06f0d8c1fb604e7aa8a76",
+            "chapters/ch05/cli.py": "8ca28d36e864da69f5ea02b17f4550353d5379eb5c1fbde5166fbbc90584ca02",
+            "chapters/ch05/common.py": "18d62c167301de02622b290b9eda4dcb930a2990e975137f9d2aba1b99cd942a",
+            "chapters/ch05/data.py": "649ab932b2b5ca156ab727aac82ac3a2f7317e13793d18cc3ac0c56467f49293",
+            "chapters/ch05/evaluation.py": "9fac3d1a52525322066bbe7d914e1a2db21884a5bb248c1fca98449eb4e0d4af",
+            "chapters/ch05/models.py": "f72e4980c1bf9e7910d03714338fc08816d9f80431947004f29e9a3a9c1899be",
+            "chapters/ch05/operator_blocks.py": "47c88852d47fd11eddd89915a21bf6b9d13335a687f946fd7a87909294ed21f2",
+            "chapters/ch05/operators.py": "1c07df42bcdde3beb064e3015c44ca52ee63a90b947158073b776b4291d5e10b",
+            "chapters/ch05/problem.py": "cd334f8508db33a9d6c068715757472cf50d2999874e72b64af2f066c0cc6f1c",
+            "chapters/ch05/reference.py": "d550606c00e0db1aee747ebba6315dacdbf4d7a14945be72ecc1e548d0ff10f5",
+            "chapters/ch05/test_ch05.py": "82d6d459641d205494bddea62f8c7fa86f19b3a12cd1034cb24e0e2633f43c62",
+            "chapters/ch05/training.py": "b4eb66f65e59ecc4842d3c1f5fb4255c1bfc00a1864a36ce710828c50dd3619a",
+            "chapters/ch05_delivery/common.py": "97af39ccbdadbeea0d3a5dac69120089d0f6eba8e38e707efcddac1f0715de3e",
+            "chapters/ch05_delivery/data.py": "76a760cf475902b8989bb9759e1f0e5a158e25e8ef354a4af7084e15bd90594a",
+            "chapters/ch05_delivery/training.py": "fa91c0cc9491eea1d4c1a4c4a6d721af6163cd039278d3b3639beb3485e19b5f"
+          }
+        }
+      ]
+    },
+    "ch04-adapted-instance": {
+      "current_identity": {
+        "ch04_adaptation/instance.py": "b624ab4102a964b1e758b1c9ae968b864a18433d269c2eca88da3cb6e5fb6c4b",
+        "ch04_adaptation/__init__.py": "81013a7a3728eef390c2223830ab5a77d377af276e379e364b755e9bd4c7d333",
+        "ch04/__init__.py": "d4797c93d95f4656bcb04afa09ac04ff1f8dfefcf94548aaebbdc3ad1cf1e83b",
+        "ch04/cli.py": "26923f663918b819d4bebdf8142e4859142f33e4e0a8e3bfaaa31a0ad4a4b922",
+        "ch04/evaluation.py": "b2b4a4a266c8950b08ad43ee6cb8b9d7096b97182e5c2193f7763c9a403bf830",
+        "ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9",
+        "ch04/models.py": "c886ac5080d28b88aa84b6c0595a144c040e02944476a9338afcc37b9ed4c959",
+        "ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+        "ch04/test_ch04.py": "041d6e40eff391f0fc384f8ea95235578e8c0e34860eff47730960be26de4d6d",
+        "ch04/training.py": "f6bd0b998cbec3dbb25e8e9d2a4347d3396bece7893d29f394e3cceac2992490"
+      },
+      "retained": [
+        {
+          "recorded_identity": {
+            "ch04_adaptation/instance.py": "9b60ecaf59b483d7fd122753f03b9f960bf9193448d05bd267120245cadb881f",
+            "ch04_adaptation/__init__.py": "81013a7a3728eef390c2223830ab5a77d377af276e379e364b755e9bd4c7d333",
+            "ch04/__init__.py": "d4797c93d95f4656bcb04afa09ac04ff1f8dfefcf94548aaebbdc3ad1cf1e83b",
+            "ch04/cli.py": "26923f663918b819d4bebdf8142e4859142f33e4e0a8e3bfaaa31a0ad4a4b922",
+            "ch04/evaluation.py": "b2b4a4a266c8950b08ad43ee6cb8b9d7096b97182e5c2193f7763c9a403bf830",
+            "ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9",
+            "ch04/models.py": "c886ac5080d28b88aa84b6c0595a144c040e02944476a9338afcc37b9ed4c959",
+            "ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+            "ch04/test_ch04.py": "041d6e40eff391f0fc384f8ea95235578e8c0e34860eff47730960be26de4d6d",
+            "ch04/training.py": "f6bd0b998cbec3dbb25e8e9d2a4347d3396bece7893d29f394e3cceac2992490"
+          },
+          "checkpoint_sha256": [
+            "928dfdecd1f05c60061108d56e06fccad84cff565c1d5b2cdbbb1069ec18c3cd",
+            "10c4a2d0c7ce1ad252f4036bd1bd258f169918e16cfd96d13842cd3458f714da",
+            "4000f921f0411f57644021a2e488499251040916dc32546ed59051c76ab33cd0",
+            "930391ab50f649d8c7acce7e37ee7449a19c45b1d1d1bd82c128b076bc4c8835",
+            "652870ab37964fd191b9756d0bcfd10abe0794dc113468e38a73f1d06e268467",
+            "2adb14579d7a1795d1d0744cac11069d8601ed1eb70f34563261d2038da07a58",
+            "3597af0a378eb9c335f03095b8ee26f011b05dd28d3f5955fd0d1a42a064493c",
+            "f661ed42a66835af01fa5d9e490f8bd9e9a3dfab1f3810a47ec30eb09b0f4a47",
+            "b968597c5af7d31066a3c802f3a1499638fefd2d5e9756555aac71d3770a8986",
+            "caf1e602a101f156cb113b2963622e384e6fb408f9e4de30d8d73a85b062f682",
+            "ca4c98a4e3018676bfbee93a3ab25a464db6e409c02f0098128d45f8cd6d75fe",
+            "fd50e7c879721ccbf65844cec6e665105628cd3727089c40850ef6388ed663fe"
+          ],
+          "model_paths": [
+            "workspace/results/ch04/unified_delivery_v1/training/direct_s0/refine/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/direct_s0/head/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/direct_s1/refine/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/direct_s1/head/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/direct_s2/refine/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/direct_s2/head/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/alm_s0/refine/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/alm_s0/head/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/alm_s1/refine/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/alm_s1/head/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/alm_s2/refine/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/alm_s2/head/best.pt"
+          ]
+        }
+      ]
+    },
+    "ch04-hybrid": {
+      "current_identity": {
+        "chapters/ch04_delivery/hybrids.py": "c5d301eb2cd94f53c7fbe9429b5ebd566931e88789b6873e8876c406cfd1fc3c",
+        "chapters/ch04_completion/verify.py": "b4c6078741c9772eb06dfda2c4b712330e9a0b4937a4f875863f3244c727091d",
+        "chapters/ch04_completion/common.py": "c89510a9cedbd66171459964f77f4ca54c998f06e31f37e3ed57ea02a0378a7a",
+        "chapters/ch04_completion/deep_uzawa.py": "622832b3e6c89cb4f22e0cfdf53ce1dc31258180ab296fa99cb696919e7c23c4",
+        "chapters/ch04_completion/test_completion.py": "4bdb614a54eceb620e9f1094f1a0f09efc887ccdde5c86730c28742efe224ab7",
+        "chapters/ch04_completion/bilevel.py": "fa5dde6514f5599ef80451b147e2dfde24434985ce43e0d7adab0dc73c81cd46",
+        "chapters/ch04_completion/fem_nn.py": "6effe0c00a2905e2917525455e6d4bf66ed1169eefd81bb9c81341613850e084",
+        "chapters/ch04_completion/__init__.py": "c8cecbe7703e4d9e76cc1c472f9c37043d9c41795a5b6b7fc4a05f9a10e250a6",
+        "chapters/ch04_completion/classical.py": "dadecacdd020e9935d1368b640c496950ce76797a26e3e7704c8826e3f8b6c6a",
+        "chapters/ch04_completion/run.py": "f25b74ebd258ec6cd30a03ccc92d1f7da6f6349e14d6b186fff55c1996c2bded",
+        "chapters/ch04_completion/ismo.py": "8cb56529de0aa9564cad14833938d8103111b315915e3aca6a6bc7e7ff14502f",
+        "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+        "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9"
+      },
+      "retained": [
+        {
+          "recorded_identity": {
+            "chapters/ch04_delivery/hybrids.py": "9f1bd5e192d4854f9a6827f122c8b9eeca2c20c44f7e7cf6d960fe1a6a8c113a",
+            "chapters/ch04_completion/verify.py": "b4c6078741c9772eb06dfda2c4b712330e9a0b4937a4f875863f3244c727091d",
+            "chapters/ch04_completion/common.py": "c89510a9cedbd66171459964f77f4ca54c998f06e31f37e3ed57ea02a0378a7a",
+            "chapters/ch04_completion/deep_uzawa.py": "a3a5e64a78fd69d733ba80333bbe458dbfcee3015d79a14b938d344af0fc5d75",
+            "chapters/ch04_completion/test_completion.py": "4bdb614a54eceb620e9f1094f1a0f09efc887ccdde5c86730c28742efe224ab7",
+            "chapters/ch04_completion/bilevel.py": "fa5dde6514f5599ef80451b147e2dfde24434985ce43e0d7adab0dc73c81cd46",
+            "chapters/ch04_completion/fem_nn.py": "6effe0c00a2905e2917525455e6d4bf66ed1169eefd81bb9c81341613850e084",
+            "chapters/ch04_completion/__init__.py": "c8cecbe7703e4d9e76cc1c472f9c37043d9c41795a5b6b7fc4a05f9a10e250a6",
+            "chapters/ch04_completion/classical.py": "dadecacdd020e9935d1368b640c496950ce76797a26e3e7704c8826e3f8b6c6a",
+            "chapters/ch04_completion/run.py": "f25b74ebd258ec6cd30a03ccc92d1f7da6f6349e14d6b186fff55c1996c2bded",
+            "chapters/ch04_completion/ismo.py": "8cb56529de0aa9564cad14833938d8103111b315915e3aca6a6bc7e7ff14502f",
+            "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+            "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9"
+          },
+          "checkpoint_sha256": [
+            "57e27dbfe13433aa840806a160a5cf44b24be2d1b72567277abcecba00774559",
+            "c18f226dc2ced87de715db8252de4c5d1e7cd3898869ca2911185d64422887e4",
+            "311469f2ec14748db8a3785a93cbb4420c1ab501c7cdb9fa4aafe019632caad2",
+            "bef09fe53b90d9b5ff5aa339f8d3d267b6896ef4077d5b41f485ba9485dc7374",
+            "13fe350d035c803931203b2ada712b5c3dd3b5e7ee03321b0748a232a92cbd77",
+            "f94388aa0718080c68a7ae0c8c2013f8506699ec29507cdb412347bc42a739f1",
+            "9719ab037335f7c94d15e9a0eb9620abdca4c4f85b0063aedaabd5bf228b2b95",
+            "82bee2ec5a592ef8bbc427ac5c4cf36a58994bc5c1fac44048bab185ba96e079",
+            "9c98cc1c6ba247b9cef10b529a0e701b8a4981071d02be53eda0bf2de2803de3",
+            "d3e0847d7af61684c39cdc59a1f7a7e07f7548980645573baa2f5c1a94b2f04a",
+            "2d3c0140273b9a2e83ef7d1bebedb709364dab9107df4ee03cfeaffe9091b7d6",
+            "e6e30f66b94dd392775d18dca62ac4f54d8a6865841b73a9909aab74b6832dc6"
+          ],
+          "model_paths": [
+            "workspace/results/ch04/unified_delivery_v1/training/bilevel_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/bilevel_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/bilevel_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deep_uzawa_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deep_uzawa_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/deep_uzawa_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/ismo_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/ismo_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/ismo_s2/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fem_nn_s0/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fem_nn_s1/best.pt",
+            "workspace/results/ch04/unified_delivery_v1/training/fem_nn_s2/best.pt"
+          ]
+        }
+      ]
+    }
+  },
+  "purpose": "Pinned retained inference only; original training identities and freeze gates stay unchanged.",
+  "schema": "retained-inference-compatibility-v1",
+  "support_sources": {
+    "src/neuralpde_opt/chapter3/reference.py": "19038d6b2bac5071e73e6ab36fa6554478ba64c5aaae2798acbb5bf894e13ae6",
+    "src/neuralpde_opt/chapter3/checkpoint_artifacts.py": "69e8ca74d503bff51f71dfbad08250d74ed76c7e3262d7aa04592dc00cbb4068",
+    "experiments/ch03_varmion_v1/common.py": "c6d267d3c2fb621c7e427d72319e2fbf54857709236a2addc554f6361e13b001",
+    "book_source.py": "edb9e9800c5233a6e1ac9a45773ca0142dddc2bdeaf528dfcc42f5560f190006",
+    "book_checkpoint_io.py": "6ba8d468e163d715c091ae48c6334c200e27d1c8ecef8905d9c336b7122b1f4b"
+  },
+  "version": "1.0.2",
+  "current_release": "1.1.0rc1",
+  "current_source_profile": "book-publication-rc1-20261206",
+  "source_profiles": {
+    "book-dec05-fusion-no-gn-20261206": {
+      "release": "1.1.0.dev2",
+      "role": "Unmodified historical catalog snapshot; prior evidence retains its own source identity.",
+      "payload_sha256": "5fa997624b11d92e4a80f6a3d39d68b700cadcfdc73343e5c5f685148a8fed5b",
+      "catalog_sha256": "a05f9498c5f061df2fe4394ce96e51286c576bd3876f1f5ae88642a12e8f74a0",
+      "producer_identities": {
+        "ch03-baseline": {
+          "src/neuralpde_opt/chapter3/fno.py": "6b72ecb9659ddf1861a59d1f514af41e7863104eac4b5d84a270f2ea845dc519",
+          "src/neuralpde_opt/chapter3/gno.py": "1c99de6907c9a2e9e387c8a7a2bf4dadb923bd38adefcbf587bab9194a6e0e5c",
+          "src/neuralpde_opt/chapter3/operator_training.py": "9618a3561eaa0182f6339d80d06e2ecec5854c4dc4a30c3adb0d8d5c72544abb",
+          "src/neuralpde_opt/chapter3/reaction.py": "49b313994c6a11a3341af1ad7b292a00c2914ea7d79d4b709ef728395f481340",
+          "src/neuralpde_opt/chapter3/reaction_data.py": "93e7e183a8136364475d48c4be4d7479d8e0a3cf1d64c8d635bac86ef8a07245",
+          "src/neuralpde_opt/chapter3/reaction_operators.py": "bc0c4df1c4a9b233e06481b91e8e4fa6b0c97e0b8b338d5b6bd2efeae84e2c4d",
+          "src/neuralpde_opt/chapter3/reaction_training.py": "31c87d0e5cc77d13790c16eb380d3dd6cd5fb2680c4caec78a097be1ad07b41c",
+          "src/neuralpde_opt/chapter3/upstream_operators.py": "842a2123a0ca46c5877bb932c9e49a383020de64d1e3824db213563977c59998",
+          "src/neuralpde_opt/chapter3/upstream_vendor/__init__.py": "7753eda06cf73e72b73e6d278a891d5b37a87d8ed6566757169c5e99023cf02d",
+          "src/neuralpde_opt/chapter3/upstream_vendor/deepxde_core.py": "e0fb109ce9e54af9ac27c30843a01b94159989d13159847fa37cc2217dfd295f",
+          "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_layers.py": "5ae4061c639217b7c622147b819baa9fad6b201a2ee12bf7d6ba4f237b242d19",
+          "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_model.py": "6ba90bba2f5d8a655d86fd4a82d0d9dffec762cd4640da065e89546add5ac77c"
+        },
+        "ch04-depth": {
+          "chapters/ch04_depth/__init__.py": "e3e4407f5d346b29524f3bc0d71efd78f8c43fe6b5cb4eaf381a421ff86f5447",
+          "chapters/ch04_depth/assessment.py": "11e19784a55bdf18c2ab8b03464d7d349be6ee12c271f6e266dad244f5452add",
+          "chapters/ch04_depth/cli.py": "e8cce0461036ae6782fc6c647fd1034322cfdd8c11726fdd5cd252a01c44f09b",
+          "chapters/ch04_depth/common.py": "be274cfaaebfb2dbafa616a7811ab16618c86383c88ce73582b74b85ea9e488b",
+          "chapters/ch04_depth/test_depth.py": "d395fcf876cde0c1670e6e2958c8a27f62c10cb973346134fe9f0baad8ad91bc",
+          "chapters/ch04_depth/training.py": "a58c4ddf67e2115462dc83223eadb07b432895e760545d08c3a553781143573a",
+          "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+          "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9"
+        },
+        "ch04-grid": {
+          "ch04_operator_adaptation/models.py": "1d2a2a543c956b09b56a7567f2c0a95f434d4fd111ebaa2694c88b9f012277a2",
+          "ch04_operator_adaptation/training.py": "39c509435b43317655438daca20def90e7ead3c52da51659b76bec712494bb83",
+          "ch04_operator_learning/models.py": "06d23a97499dd0286d0c3df91e9554a072b9a10dcc938e5e6dcc8fb92de1e039",
+          "ch04_operator_learning/data.py": "298d7fe31defe2e689ecff67a8301391b670a360ffbcaff8fce76528ae4000d0",
+          "ch04_operator_learning/reference.py": "a2b465a313ac5fc000e522069f5fda26906aac1436f56ead5d7823dbfe3d070e",
+          "ch04_operator_learning/training.py": "641b1591bac27ded160d05df26dee042109e8d2ab273dc5de45dd689438121d9",
+          "ch04_adaptation/operator_data.py": "bcbc84a03c3bbcfde37627a33d2b8249abb544789b0dff2c2ec0f5ceb8ac39c9"
+        },
+        "ch04-modal": {
+          "operators.py": "ca7f14d074854d1b26f218c377872d26ec5729a14fc7ae1af08c8f626be3294a",
+          "operator_models.py": "54983e9ec87ebf2fac742756758af733e90cca39a36b5f25adbfe781353348b9",
+          "operator_data.py": "bcbc84a03c3bbcfde37627a33d2b8249abb544789b0dff2c2ec0f5ceb8ac39c9",
+          "train_operators.py": "725e6a27d0521d902d1ed53a20ad765da0e2c0cdd43975849ddc79fc1f3f8664"
+        },
+        "ch05-delivery": {
+          "chapters/ch05/__init__.py": "dd032c53cf2030f14fcedd62d690ce35d4aac1fee4c06f0d8c1fb604e7aa8a76",
+          "chapters/ch05/cli.py": "8ca28d36e864da69f5ea02b17f4550353d5379eb5c1fbde5166fbbc90584ca02",
+          "chapters/ch05/common.py": "18d62c167301de02622b290b9eda4dcb930a2990e975137f9d2aba1b99cd942a",
+          "chapters/ch05/data.py": "649ab932b2b5ca156ab727aac82ac3a2f7317e13793d18cc3ac0c56467f49293",
+          "chapters/ch05/evaluation.py": "9fac3d1a52525322066bbe7d914e1a2db21884a5bb248c1fca98449eb4e0d4af",
+          "chapters/ch05/models.py": "f4cd3ed085b0fff66b959e05f68f58bcfd1952155a9d8faeace7f438b36c0f5a",
+          "chapters/ch05/operator_blocks.py": "b56cdd2854560cf69a453e6c4536f4f4c7cf02ea8c5b0a0cccc0563f76d15772",
+          "chapters/ch05/operators.py": "1c07df42bcdde3beb064e3015c44ca52ee63a90b947158073b776b4291d5e10b",
+          "chapters/ch05/problem.py": "1da989b4e061dd1b9b9b8e1758a22cefc7a19b63912de7c6f4abcab68cd7b5d5",
+          "chapters/ch05/reference.py": "495267790b468b1e7c66a2e3d5d1a06c564ace000de0c76b7508a2e0945e7951",
+          "chapters/ch05/test_ch05.py": "7c26ef695c232228e240ec2bef0baaafb1163b5cf5657324612a71ca369a2866",
+          "chapters/ch05/training.py": "b4eb66f65e59ecc4842d3c1f5fb4255c1bfc00a1864a36ce710828c50dd3619a",
+          "chapters/ch05_delivery/common.py": "7a287a19799bc3b0cb8e2baabecae2df4bcca370463de49505117d28c4a5e5f8",
+          "chapters/ch05_delivery/data.py": "f7d40bc725209a717481887bff1ec7704bb3fd94c0e3efcefd36ff1c558d4f66",
+          "chapters/ch05_delivery/training.py": "7e73361b19fd8b2dee56a0d8123d798f16afaab376d08b4f201ede4ca3063f28",
+          "chapters/ch05_delivery/queue.py": "c680d70613dc93f648d84fd1a986af163167d169c2fffe0a091290cbe62f1ca7"
+        },
+        "ch04-adapted-instance": {
+          "ch04_adaptation/instance.py": "b624ab4102a964b1e758b1c9ae968b864a18433d269c2eca88da3cb6e5fb6c4b",
+          "ch04_adaptation/__init__.py": "81013a7a3728eef390c2223830ab5a77d377af276e379e364b755e9bd4c7d333",
+          "ch04/__init__.py": "d4797c93d95f4656bcb04afa09ac04ff1f8dfefcf94548aaebbdc3ad1cf1e83b",
+          "ch04/cli.py": "26923f663918b819d4bebdf8142e4859142f33e4e0a8e3bfaaa31a0ad4a4b922",
+          "ch04/evaluation.py": "b2b4a4a266c8950b08ad43ee6cb8b9d7096b97182e5c2193f7763c9a403bf830",
+          "ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9",
+          "ch04/models.py": "c886ac5080d28b88aa84b6c0595a144c040e02944476a9338afcc37b9ed4c959",
+          "ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+          "ch04/test_ch04.py": "041d6e40eff391f0fc384f8ea95235578e8c0e34860eff47730960be26de4d6d",
+          "ch04/training.py": "f6bd0b998cbec3dbb25e8e9d2a4347d3396bece7893d29f394e3cceac2992490"
+        },
+        "ch04-hybrid": {
+          "chapters/ch04_delivery/hybrids.py": "c5d301eb2cd94f53c7fbe9429b5ebd566931e88789b6873e8876c406cfd1fc3c",
+          "chapters/ch04_completion/verify.py": "b4c6078741c9772eb06dfda2c4b712330e9a0b4937a4f875863f3244c727091d",
+          "chapters/ch04_completion/common.py": "c89510a9cedbd66171459964f77f4ca54c998f06e31f37e3ed57ea02a0378a7a",
+          "chapters/ch04_completion/deep_uzawa.py": "622832b3e6c89cb4f22e0cfdf53ce1dc31258180ab296fa99cb696919e7c23c4",
+          "chapters/ch04_completion/test_completion.py": "4bdb614a54eceb620e9f1094f1a0f09efc887ccdde5c86730c28742efe224ab7",
+          "chapters/ch04_completion/bilevel.py": "fa5dde6514f5599ef80451b147e2dfde24434985ce43e0d7adab0dc73c81cd46",
+          "chapters/ch04_completion/fem_nn.py": "6effe0c00a2905e2917525455e6d4bf66ed1169eefd81bb9c81341613850e084",
+          "chapters/ch04_completion/__init__.py": "c8cecbe7703e4d9e76cc1c472f9c37043d9c41795a5b6b7fc4a05f9a10e250a6",
+          "chapters/ch04_completion/classical.py": "dadecacdd020e9935d1368b640c496950ce76797a26e3e7704c8826e3f8b6c6a",
+          "chapters/ch04_completion/run.py": "f25b74ebd258ec6cd30a03ccc92d1f7da6f6349e14d6b186fff55c1996c2bded",
+          "chapters/ch04_completion/ismo.py": "8cb56529de0aa9564cad14833938d8103111b315915e3aca6a6bc7e7ff14502f",
+          "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+          "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9"
+        }
+      },
+      "support_sources": {
+        "src/neuralpde_opt/chapter3/reference.py": "19038d6b2bac5071e73e6ab36fa6554478ba64c5aaae2798acbb5bf894e13ae6",
+        "src/neuralpde_opt/chapter3/checkpoint_artifacts.py": "69e8ca74d503bff51f71dfbad08250d74ed76c7e3262d7aa04592dc00cbb4068",
+        "experiments/ch03_varmion_v1/common.py": "c6d267d3c2fb621c7e427d72319e2fbf54857709236a2addc554f6361e13b001",
+        "book_source.py": "36a8d977e0f70cff409829a3a69ecd373a97728b3ee6b278c29900891103743a"
+      }
+    },
+    "book-publication-rc1-20261206": {
+      "release": "1.1.0rc1",
+      "role": "Expected identities derived from source files only.",
+      "runtime_producer_validation": "pending independent execution",
+      "retained_inference_replay": "pending independent execution",
+      "producer_identities": {
+        "ch03-baseline": {
+          "src/neuralpde_opt/chapter3/fno.py": "6b72ecb9659ddf1861a59d1f514af41e7863104eac4b5d84a270f2ea845dc519",
+          "src/neuralpde_opt/chapter3/gno.py": "1c99de6907c9a2e9e387c8a7a2bf4dadb923bd38adefcbf587bab9194a6e0e5c",
+          "src/neuralpde_opt/chapter3/operator_training.py": "9618a3561eaa0182f6339d80d06e2ecec5854c4dc4a30c3adb0d8d5c72544abb",
+          "src/neuralpde_opt/chapter3/reaction.py": "49b313994c6a11a3341af1ad7b292a00c2914ea7d79d4b709ef728395f481340",
+          "src/neuralpde_opt/chapter3/reaction_data.py": "93e7e183a8136364475d48c4be4d7479d8e0a3cf1d64c8d635bac86ef8a07245",
+          "src/neuralpde_opt/chapter3/reaction_operators.py": "bc0c4df1c4a9b233e06481b91e8e4fa6b0c97e0b8b338d5b6bd2efeae84e2c4d",
+          "src/neuralpde_opt/chapter3/reaction_training.py": "31c87d0e5cc77d13790c16eb380d3dd6cd5fb2680c4caec78a097be1ad07b41c",
+          "src/neuralpde_opt/chapter3/upstream_operators.py": "842a2123a0ca46c5877bb932c9e49a383020de64d1e3824db213563977c59998",
+          "src/neuralpde_opt/chapter3/upstream_vendor/__init__.py": "7753eda06cf73e72b73e6d278a891d5b37a87d8ed6566757169c5e99023cf02d",
+          "src/neuralpde_opt/chapter3/upstream_vendor/deepxde_core.py": "e0fb109ce9e54af9ac27c30843a01b94159989d13159847fa37cc2217dfd295f",
+          "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_layers.py": "5ae4061c639217b7c622147b819baa9fad6b201a2ee12bf7d6ba4f237b242d19",
+          "src/neuralpde_opt/chapter3/upstream_vendor/galerkin_model.py": "6ba90bba2f5d8a655d86fd4a82d0d9dffec762cd4640da065e89546add5ac77c"
+        },
+        "ch04-depth": {
+          "chapters/ch04_depth/__init__.py": "e3e4407f5d346b29524f3bc0d71efd78f8c43fe6b5cb4eaf381a421ff86f5447",
+          "chapters/ch04_depth/assessment.py": "11e19784a55bdf18c2ab8b03464d7d349be6ee12c271f6e266dad244f5452add",
+          "chapters/ch04_depth/cli.py": "e8cce0461036ae6782fc6c647fd1034322cfdd8c11726fdd5cd252a01c44f09b",
+          "chapters/ch04_depth/common.py": "7397d03aac144cb4618748acfab5de55ba4449ee2493df6ca1ceabae105fde97",
+          "chapters/ch04_depth/test_depth.py": "d395fcf876cde0c1670e6e2958c8a27f62c10cb973346134fe9f0baad8ad91bc",
+          "chapters/ch04_depth/training.py": "a58c4ddf67e2115462dc83223eadb07b432895e760545d08c3a553781143573a",
+          "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+          "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9"
+        },
+        "ch04-grid": {
+          "ch04_operator_adaptation/models.py": "1d2a2a543c956b09b56a7567f2c0a95f434d4fd111ebaa2694c88b9f012277a2",
+          "ch04_operator_adaptation/training.py": "39c509435b43317655438daca20def90e7ead3c52da51659b76bec712494bb83",
+          "ch04_operator_learning/models.py": "06d23a97499dd0286d0c3df91e9554a072b9a10dcc938e5e6dcc8fb92de1e039",
+          "ch04_operator_learning/data.py": "298d7fe31defe2e689ecff67a8301391b670a360ffbcaff8fce76528ae4000d0",
+          "ch04_operator_learning/reference.py": "a2b465a313ac5fc000e522069f5fda26906aac1436f56ead5d7823dbfe3d070e",
+          "ch04_operator_learning/training.py": "641b1591bac27ded160d05df26dee042109e8d2ab273dc5de45dd689438121d9",
+          "ch04_adaptation/operator_data.py": "bcbc84a03c3bbcfde37627a33d2b8249abb544789b0dff2c2ec0f5ceb8ac39c9"
+        },
+        "ch04-modal": {
+          "operators.py": "ca7f14d074854d1b26f218c377872d26ec5729a14fc7ae1af08c8f626be3294a",
+          "operator_models.py": "54983e9ec87ebf2fac742756758af733e90cca39a36b5f25adbfe781353348b9",
+          "operator_data.py": "bcbc84a03c3bbcfde37627a33d2b8249abb544789b0dff2c2ec0f5ceb8ac39c9",
+          "train_operators.py": "725e6a27d0521d902d1ed53a20ad765da0e2c0cdd43975849ddc79fc1f3f8664"
+        },
+        "ch05-delivery": {
+          "chapters/ch05/__init__.py": "dd032c53cf2030f14fcedd62d690ce35d4aac1fee4c06f0d8c1fb604e7aa8a76",
+          "chapters/ch05/cli.py": "8ca28d36e864da69f5ea02b17f4550353d5379eb5c1fbde5166fbbc90584ca02",
+          "chapters/ch05/common.py": "18d62c167301de02622b290b9eda4dcb930a2990e975137f9d2aba1b99cd942a",
+          "chapters/ch05/data.py": "649ab932b2b5ca156ab727aac82ac3a2f7317e13793d18cc3ac0c56467f49293",
+          "chapters/ch05/evaluation.py": "9fac3d1a52525322066bbe7d914e1a2db21884a5bb248c1fca98449eb4e0d4af",
+          "chapters/ch05/models.py": "f4cd3ed085b0fff66b959e05f68f58bcfd1952155a9d8faeace7f438b36c0f5a",
+          "chapters/ch05/operator_blocks.py": "b56cdd2854560cf69a453e6c4536f4f4c7cf02ea8c5b0a0cccc0563f76d15772",
+          "chapters/ch05/operators.py": "1c07df42bcdde3beb064e3015c44ca52ee63a90b947158073b776b4291d5e10b",
+          "chapters/ch05/problem.py": "1da989b4e061dd1b9b9b8e1758a22cefc7a19b63912de7c6f4abcab68cd7b5d5",
+          "chapters/ch05/reference.py": "495267790b468b1e7c66a2e3d5d1a06c564ace000de0c76b7508a2e0945e7951",
+          "chapters/ch05/test_ch05.py": "7c26ef695c232228e240ec2bef0baaafb1163b5cf5657324612a71ca369a2866",
+          "chapters/ch05/training.py": "b4eb66f65e59ecc4842d3c1f5fb4255c1bfc00a1864a36ce710828c50dd3619a",
+          "chapters/ch05_delivery/common.py": "7a287a19799bc3b0cb8e2baabecae2df4bcca370463de49505117d28c4a5e5f8",
+          "chapters/ch05_delivery/data.py": "f7d40bc725209a717481887bff1ec7704bb3fd94c0e3efcefd36ff1c558d4f66",
+          "chapters/ch05_delivery/training.py": "7e73361b19fd8b2dee56a0d8123d798f16afaab376d08b4f201ede4ca3063f28",
+          "chapters/ch05_delivery/queue.py": "c680d70613dc93f648d84fd1a986af163167d169c2fffe0a091290cbe62f1ca7"
+        },
+        "ch04-adapted-instance": {
+          "ch04_adaptation/instance.py": "b624ab4102a964b1e758b1c9ae968b864a18433d269c2eca88da3cb6e5fb6c4b",
+          "ch04_adaptation/__init__.py": "81013a7a3728eef390c2223830ab5a77d377af276e379e364b755e9bd4c7d333",
+          "ch04/__init__.py": "d4797c93d95f4656bcb04afa09ac04ff1f8dfefcf94548aaebbdc3ad1cf1e83b",
+          "ch04/cli.py": "26923f663918b819d4bebdf8142e4859142f33e4e0a8e3bfaaa31a0ad4a4b922",
+          "ch04/evaluation.py": "b2b4a4a266c8950b08ad43ee6cb8b9d7096b97182e5c2193f7763c9a403bf830",
+          "ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9",
+          "ch04/models.py": "c886ac5080d28b88aa84b6c0595a144c040e02944476a9338afcc37b9ed4c959",
+          "ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+          "ch04/test_ch04.py": "041d6e40eff391f0fc384f8ea95235578e8c0e34860eff47730960be26de4d6d",
+          "ch04/training.py": "f6bd0b998cbec3dbb25e8e9d2a4347d3396bece7893d29f394e3cceac2992490"
+        },
+        "ch04-hybrid": {
+          "chapters/ch04_delivery/hybrids.py": "c5d301eb2cd94f53c7fbe9429b5ebd566931e88789b6873e8876c406cfd1fc3c",
+          "chapters/ch04_completion/verify.py": "b4c6078741c9772eb06dfda2c4b712330e9a0b4937a4f875863f3244c727091d",
+          "chapters/ch04_completion/common.py": "c89510a9cedbd66171459964f77f4ca54c998f06e31f37e3ed57ea02a0378a7a",
+          "chapters/ch04_completion/deep_uzawa.py": "622832b3e6c89cb4f22e0cfdf53ce1dc31258180ab296fa99cb696919e7c23c4",
+          "chapters/ch04_completion/test_completion.py": "4bdb614a54eceb620e9f1094f1a0f09efc887ccdde5c86730c28742efe224ab7",
+          "chapters/ch04_completion/bilevel.py": "fa5dde6514f5599ef80451b147e2dfde24434985ce43e0d7adab0dc73c81cd46",
+          "chapters/ch04_completion/fem_nn.py": "6effe0c00a2905e2917525455e6d4bf66ed1169eefd81bb9c81341613850e084",
+          "chapters/ch04_completion/__init__.py": "c8cecbe7703e4d9e76cc1c472f9c37043d9c41795a5b6b7fc4a05f9a10e250a6",
+          "chapters/ch04_completion/classical.py": "dadecacdd020e9935d1368b640c496950ce76797a26e3e7704c8826e3f8b6c6a",
+          "chapters/ch04_completion/run.py": "f25b74ebd258ec6cd30a03ccc92d1f7da6f6349e14d6b186fff55c1996c2bded",
+          "chapters/ch04_completion/ismo.py": "8cb56529de0aa9564cad14833938d8103111b315915e3aca6a6bc7e7ff14502f",
+          "chapters/ch04/problem.py": "c5f9efd708a042bc4e5c13a6c702c7ceedcd5a05f0e43780d0fd7154ce0a4332",
+          "chapters/ch04/fem.py": "98aeae21f98746effa80b9f374bf5d4fb3e875f27e30b3aced7da91925f5f1c9"
+        }
+      },
+      "support_sources": {
+        "src/neuralpde_opt/chapter3/reference.py": "19038d6b2bac5071e73e6ab36fa6554478ba64c5aaae2798acbb5bf894e13ae6",
+        "src/neuralpde_opt/chapter3/checkpoint_artifacts.py": "69e8ca74d503bff51f71dfbad08250d74ed76c7e3262d7aa04592dc00cbb4068",
+        "experiments/ch03_varmion_v1/common.py": "c6d267d3c2fb621c7e427d72319e2fbf54857709236a2addc554f6361e13b001",
+        "book_source.py": "edb9e9800c5233a6e1ac9a45773ca0142dddc2bdeaf528dfcc42f5560f190006",
+        "book_checkpoint_io.py": "6ba8d468e163d715c091ae48c6334c200e27d1c8ecef8905d9c336b7122b1f4b"
+      }
+    }
+  }
+}

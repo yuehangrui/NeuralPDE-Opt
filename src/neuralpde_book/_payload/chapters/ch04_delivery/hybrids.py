@@ -231,9 +231,12 @@ def convert(value):
 
 
 def load(path):
+    from book_checkpoint_compat import require_identity
+
     ck = torch.load(path, map_location="cpu", weights_only=True)
-    if ck["schema"] != "ch04-delivery-hybrid-v1" or ck["source_identity"] != identity():
-        raise ValueError("hybrid identity mismatch")
+    if ck.get("schema") != "ch04-delivery-hybrid-v1":
+        raise ValueError("checkpoint schema mismatch")
+    require_identity(ck.get("source_identity"), identity(), "ch04-hybrid", path)
     return ck
 
 

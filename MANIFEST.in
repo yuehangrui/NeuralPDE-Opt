@@ -1,0 +1,29 @@
+include README.md LICENSE CITATION.cff SECURITY.md CONTRIBUTING.md CHANGELOG.md THIRD_PARTY_NOTICES.md
+include pyproject.toml requirements-*.txt constraints-*.txt
+recursive-include src/neuralpde_book *.py *.md *.json *.yaml *.yml *.txt *.in
+recursive-include src/neuralpde_book/_payload/third_party *
+recursive-include tests *.py
+recursive-include scripts *.py *.json *.md
+recursive-include .github *.yml *.yaml
+recursive-include docs *.md
+recursive-include examples *.py *.md
+global-exclude *.py[cod] *.pt *.pth *.ckpt *.npz *.npy *.pkl *.pickle *.h5 *.hdf5 *.mat
+global-exclude .env .env.* id_rsa id_ed25519 credentials.json
+prune .git
+prune .venv
+prune venv
+prune build
+prune dist
+prune data
+prune datasets
+prune results
+prune verification
+prune checkpoints
+prune runs
+prune src/neuralpde_book/_payload/data
+prune src/neuralpde_book/_payload/development
+prune src/neuralpde_book/_payload/logs
+prune src/neuralpde_book/_payload/reports
+prune src/neuralpde_book/_payload/results
+prune src/neuralpde_book/_payload/verification
+global-exclude __pycache__/* .pytest_cache/*

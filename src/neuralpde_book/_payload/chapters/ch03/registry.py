@@ -78,7 +78,9 @@ def source_manifest():
     from integrity import sha
 
     paths = []
-    for directory in ["src", "chapters/ch03", "third_party"] + [
+    # Generation and baseline training read root configurations after job/test
+    # registration, so those controls are part of the same frozen identity.
+    for directory in ["src", "configs", "chapters/ch03", "third_party"] + [
         "experiments/" + n for n in EXPERIMENTS
     ]:
         paths += [

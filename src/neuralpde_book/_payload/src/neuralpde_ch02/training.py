@@ -14,12 +14,14 @@ import time
 import numpy as np
 import scipy
 import torch
+from book_checkpoint_io import load_checkpoint as load_data_checkpoint
 from .problems import Poisson
 from .mesh import make_mesh
 from .models import CoordinateMLP
 from .objectives import Objective
 from .metrics import evaluate
 from .paths import output_directory
+from .validation import validate_training
 
 
 def save_json(path, data):
@@ -32,6 +34,98 @@ def save_json(path, data):
 def sync(device):
     if torch.device(device).type == "cuda":
         torch.cuda.synchronize(device)
+
+
+def validate_checkpoint_progress(progress, config, *, obstacle=False):
+    """Read-only journal/counter validation shared by recovery and audits."""
+    lbfgs_key = 'lbfgs_budget_done' if obstacle else 'lbfgs_done'
+    adam_key = 'adam' if obstacle else 'adam_step'
+    time_key = 'seconds' if obstacle else 'training_seconds'
+    for name, limit in [('adam_done', config['adam_steps']), (lbfgs_key, config['lbfgs_steps'])]:
+        value = progress.get(name)
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= limit:
+            raise ValueError('Invalid checkpoint progress: ' + name)
+    evaluations = progress.get('objective_evaluations')
+    if isinstance(evaluations, bool) or not isinstance(evaluations, int) or evaluations < 0:
+        raise ValueError('Invalid checkpoint objective-evaluation counter')
+    seconds = progress.get('training_seconds')
+    if (isinstance(seconds, bool) or not isinstance(seconds, (int, float))
+            or not math.isfinite(seconds) or seconds < 0):
+        raise ValueError('Invalid checkpoint training time')
+    history = progress.get('history')
+    if not isinstance(history, list) or not history:
+        raise ValueError('Checkpoint history must be nonempty')
+    previous = (0, 0, 0.)
+    for row in history:
+        if not isinstance(row, dict) or row.get('stage') not in ('initial', 'adam', 'lbfgs'):
+            raise ValueError('Invalid checkpoint history stage')
+        values = (row.get(adam_key), row.get('lbfgs_budget'), row.get(time_key))
+        if (any(isinstance(value, bool) or not isinstance(value, int) for value in values[:2])
+                or not all(isinstance(value, (int, float)) and math.isfinite(value)
+                           for value in (*values, row.get('loss')))
+                or any(value < old for value, old in zip(values, previous))
+                or values[0] > progress['adam_done'] or values[1] > progress[lbfgs_key]):
+            raise ValueError('Invalid checkpoint history counters, timing or loss')
+        previous = values
+    if previous[:2] != (progress['adam_done'], progress[lbfgs_key]):
+        raise ValueError('Checkpoint history does not match committed counters')
+    if previous[2] != progress.get('training_seconds'):
+        raise ValueError('Checkpoint history does not match committed timing')
+    return history
+
+
+def reconcile_checkpoint_history(run_dir, progress, config, *, obstacle=False):
+    """Rebuild derived JSON history from a validated committed checkpoint.
+
+    Checkpoint replacement precedes history replacement. An interruption in
+    between must not lose the final history when no optimizer work remains.
+    No tensor, optimizer, counter or random state is changed here.
+    """
+    history = validate_checkpoint_progress(progress, config, obstacle=obstacle)
+    path = Path(run_dir)/'history.json'
+    try:
+        current = json.loads(path.read_text())
+    except (OSError, ValueError):
+        current = None
+    if current != history:
+        save_json(path, history)
+
+
+def validate_portable_model(run_dir):
+    """Require usable finite tensor evidence even for weights-only deliveries."""
+    try:
+        portable = torch.load(Path(run_dir)/'model.pt', map_location='cpu', weights_only=True)
+    except Exception as error:
+        raise ValueError('Completed run has a missing or unreadable portable model') from error
+    if (not isinstance(portable, dict) or not portable
+            or any(not isinstance(value, torch.Tensor) or not value.numel()
+                   or not torch.isfinite(value).all() for value in portable.values())):
+        raise ValueError('Completed portable model must contain finite tensors')
+    return portable
+
+
+def validate_completed_checkpoint(run_dir, saved, metrics, config, ident, *, obstacle=False):
+    """Validate retained checkpoint evidence before returning cached metrics."""
+    progress = saved['progress']
+    checkpoint_id = saved['config_id'] if obstacle else progress['config_id']
+    lbfgs_key = 'lbfgs_budget_done' if obstacle else 'lbfgs_done'
+    if checkpoint_id != ident:
+        raise ValueError('Completed checkpoint identity differs from configuration/source')
+    if (progress['adam_done'] != config['adam_steps']
+            or progress[lbfgs_key] != config['lbfgs_steps']):
+        raise ValueError('Completed metrics have an incomplete checkpoint budget')
+    if (metrics['objective_evaluations'] != progress['objective_evaluations']
+            or metrics['training_seconds'] != progress['training_seconds']):
+        raise ValueError('Completed metrics differ from checkpoint counters/timing')
+    portable = validate_portable_model(run_dir)
+    if set(portable) != set(saved['model']):
+        raise ValueError('Completed portable/checkpoint model keys differ')
+    for key, value in portable.items():
+        checkpoint_value = saved['model'][key].cpu()
+        if (value.dtype != checkpoint_value.dtype or not torch.isfinite(value).all()
+                or not torch.equal(value, checkpoint_value)):
+            raise ValueError('Completed portable/checkpoint model weights differ: ' + key)
+    reconcile_checkpoint_history(run_dir, progress, config, obstacle=obstacle)
 
 
 def environment():
@@ -61,6 +155,7 @@ def run_one(config, dim, method, seed, output, device):
     formulation and ``loss`` its scalar value. Diagnostics do not select the
     final model. Checkpoint and metric keys retain the frozen storage schema.
     """
+    validate_training(config, dim)
     problem = Poisson(dim)
     problem_config = config["problems"][str(dim)]
     run_dir = output_directory(output)/f"{problem.name}_{method}_seed{seed}"
@@ -71,13 +166,18 @@ def run_one(config, dim, method, seed, output, device):
         previous = json.loads((run_dir/"metrics.json").read_text())
         if previous["config_id"] != config_id:
             raise ValueError(f"Configuration differs from completed run: {run_dir}")
+        if (run_dir/"checkpoint.pt").exists():
+            saved = load_data_checkpoint(run_dir/"checkpoint.pt", map_location='cpu')
+            validate_completed_checkpoint(run_dir, saved, previous, config, config_id)
+        else:
+            validate_portable_model(run_dir)
         print(f"SKIP completed {run_dir.name}", flush=True)
         return previous
     torch.manual_seed(seed)
     np.random.seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    dtype = getattr(torch, config["dtype"])
+    dtype = getattr(torch, config.get("dtype", "float64"))
     # model represents y_theta; model.net represents N_theta.
     model = CoordinateMLP(problem, problem_config["width"], problem_config["depth"]).to(device=device, dtype=dtype)
     adam = torch.optim.Adam(model.parameters(), lr=config["learning_rate"])
@@ -90,13 +190,14 @@ def run_one(config, dim, method, seed, output, device):
     state = dict(adam_done=0, lbfgs_done=0, training_seconds=0., objective_evaluations=0,
                  history=[], config_id=config_id)
     if checkpoint.exists():
-        saved = torch.load(checkpoint, map_location=device, weights_only=False)
+        saved = load_data_checkpoint(checkpoint, map_location=device)
         if saved["progress"]["config_id"] != config_id:
             raise ValueError(f"Configuration differs from checkpoint: {run_dir}")
         model.load_state_dict(saved["model"])
         adam.load_state_dict(saved["adam"])
         lbfgs.load_state_dict(saved["lbfgs"])
         state = saved["progress"]
+        reconcile_checkpoint_history(run_dir, state, config)
         print(f"RESUME {run_dir.name} Adam={state['adam_done']} LBFGS={state['lbfgs_done']}", flush=True)
     save_json(run_dir/"config.json", signature)
 
@@ -160,7 +261,7 @@ def run_one(config, dim, method, seed, output, device):
     sync(device)
     start = time.perf_counter()
     metrics = evaluate(model, problem, problem_config["validation_n"], config["validation_order"],
-                       weak_n=problem_config["weak_validation_n"])
+                       weak_n=problem_config.get("weak_validation_n"))
     sync(device)
     metrics["evaluation_seconds"] = time.perf_counter()-start
     # A second, refined integration verifies final metrics, not just training loss.
@@ -174,7 +275,7 @@ def run_one(config, dim, method, seed, output, device):
                    training_seconds=state["training_seconds"], objective_evaluations=state["objective_evaluations"],
                    lbfgs_actual_iterations=int(lbfgs.state[first_param].get("n_iter", 0)),
                    final_training_loss=float(objective(model).detach().cpu()),
-                   device=str(device), dtype=config["dtype"],
+                   device=str(device), dtype=config.get("dtype", "float64"),
                    peak_gpu_memory_bytes=torch.cuda.max_memory_allocated(device) if torch.device(device).type == "cuda" else 0)
     # Final portable weights contain no device-specific closures.
     torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, run_dir/"model.pt")

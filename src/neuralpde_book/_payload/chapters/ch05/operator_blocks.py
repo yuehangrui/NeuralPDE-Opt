@@ -7,7 +7,7 @@ or convergence guarantee is claimed. Public training uses sa_type='sa' for
 the self-adjoint Poisson target and reports its empirical pairing defect.
 
 Book/code notation:
-Book (5.12)-(5.13) overloads p: the unrolled p_dual is an observation-space dual (equals y-yd at an exact fixed point). Physical PDE adjoint is S^*p_dual. Preserve this distinction from q=p_physical/alpha used by OSNN.
+Book (5.19)-(5.20) denotes the observation-space dual by q; its historical code name p_dual stays unchanged (equals y-yd at an exact fixed point). Physical PDE adjoint is S^*p_dual. Preserve this distinction from code q_scaled=p_physical/alpha used by OSNN.
 """
 
 from __future__ import annotations
@@ -23,6 +23,45 @@ import torch.nn.functional as F
 einsum_symbols = "bioacdeghjklmnqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 SATypes = Literal["sa", "sa_time", "none"]
+
+
+def _validate_grid_config(domain_dim, modes, train_res, padding=None):
+    if type(domain_dim) is not int:
+        raise TypeError("domain_dim must be an integer")
+    if domain_dim < 1:
+        raise ValueError("positive domain_dim required")
+    if len(modes) != domain_dim:
+        raise ValueError("Number of modes must match the domain dimension.")
+    if len(train_res) != domain_dim:
+        raise ValueError("Fourier resolution must match the input domain dimension.")
+    if any(type(m) is not int for m in modes):
+        raise TypeError("modes must be integers")
+    if any(m < 1 for m in modes):
+        raise ValueError("positive integer modes required")
+    if any(type(r) is not int for r in train_res):
+        raise TypeError("training resolutions must be integers")
+    if any(r < 1 for r in train_res):
+        raise ValueError("positive training resolutions required")
+    if padding is not None:
+        if len(padding) != domain_dim:
+            raise ValueError("Padding must be None or match the domain dimension.")
+        if any(type(p) is not int for p in padding):
+            raise TypeError("padding values must be integers")
+        if any(p < 0 for p in padding):
+            raise ValueError("Padding values must be non-negative.")
+
+
+def _check_fixed_grid(x, domain_dim, channels, train_res, *, channels_last=False):
+    if not isinstance(x, torch.Tensor):
+        raise TypeError("input must be a tensor")
+    if x.ndim != domain_dim + 2:
+        raise ValueError("Input tensor must have batch, channel, and domain axes.")
+    channel_axis = -1 if channels_last else 1
+    if x.shape[channel_axis] != channels:
+        raise ValueError("Input tensor has the wrong number of channels.")
+    spatial_shape = x.shape[1:-1] if channels_last else x.shape[2:]
+    if tuple(spatial_shape) != tuple(train_res):
+        raise ValueError("This audited port only supports the training resolution.")
 
 
 class UzawaModuleParams(TypedDict):
@@ -59,24 +98,19 @@ class LinearFourier(nn.Module):
     ) -> None:
         super().__init__()
 
-        if is_sap:
-            assert input_channels == output_channels, (
+        _validate_grid_config(domain_dim, modes, train_res)
+        if is_sap and input_channels != output_channels:
+            raise ValueError(
                 "Input and output channels must be equal for self-adjoint " "positive layers."
             )
         self.input_domain_dim = domain_dim
         self.input_channels = input_channels
         self.output_channels = output_channels
         self.modes = modes
-        assert len(self.modes) == self.input_domain_dim
-        if any(type(m) is not int or m < 1 for m in modes):
-            raise ValueError("positive integer modes required")
         if any(2 * m + 1 > r for m, r in zip(modes, train_res)):
             raise ValueError("Fourier bands overlap or exceed grid resolution")
         self.is_self_adjoint = is_sap
         self.train_res = train_res
-        assert (
-            len(self.train_res) == self.input_domain_dim
-        ), "Fourier resolution must match the input domain dimension."
 
         phi_size = (
             [self.input_channels, self.output_channels]
@@ -106,19 +140,9 @@ class LinearFourier(nn.Module):
         return torch.einsum(self.einsum_str_local, x, weights)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        assert (
-            x.ndim == len(self.train_res) + 2
-        ), "Input tensor must have shape (batch_size, input_channels, d1, ..., dn)."
-        assert tuple(x.shape[2:]) == tuple(
-            self.train_res
-        ), "This audited port only supports the training resolution."
-
-        input_resample_factor = [size // res for res, size in zip(self.train_res, x.shape[2:])]
-        input_resample_index = [slice(None, None, rf) for rf in input_resample_factor]
-
-        x_ft = x[(..., *input_resample_index)]
+        _check_fixed_grid(x, self.input_domain_dim, self.input_channels, self.train_res)
         x_ft = torch.fft.rfftn(
-            x_ft,
+            x,
             dim=tuple(range(-self.input_domain_dim, 0)),
             norm="ortho",
         )
@@ -150,17 +174,6 @@ class LinearFourier(nn.Module):
             dim=tuple(range(-self.input_domain_dim, 0)),
             norm="ortho",
         )
-        output_ft = (
-            torch.sqrt(
-                torch.prod(
-                    torch.tensor(
-                        input_resample_factor, dtype=torch.float32, device=output_ft.device
-                    )
-                )
-            )
-            * output_ft
-        )
-
         output_local = self._complex_mul_local(x, mat)
         return output_ft + output_local
 
@@ -185,6 +198,7 @@ class SAPFourier(nn.Module):
     ):
         super().__init__()
 
+        _validate_grid_config(domain_dim, modes, train_res, padding)
         self.domain_dim = domain_dim
         self.channels = channels
         self.modes = modes
@@ -222,17 +236,13 @@ class SAPFourier(nn.Module):
         return torch.einsum(self.einsum_str, x, weights)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        _check_fixed_grid(x, self.domain_dim, self.channels, self.train_res, channels_last=True)
         x = self._mat_mul(x, self.pre_lifting_mat)
         x = self._mat_mul(x, self.lifting)
         x = x.permute(0, -1, *list(range(1, x.ndim - 1)))
 
         if self.padding is not None:
-            # Scale the padding with resolution so non-periodic inputs keep
-            # working at any grid of the 2^k + 1 family.
-            resample_factor = tuple(
-                (size - 1) // (res - 1) for res, size in zip(self.train_res, x.shape[2:])
-            )
-            padding_size = tuple(rf * (pd + 1) - 1 for rf, pd in zip(resample_factor, self.padding))
+            padding_size = tuple(self.padding)
             pad_info = tuple(dim_info for ps in reversed(padding_size) for dim_info in (0, ps))
             unpad_info = tuple(slice(None, -ps) if ps > 0 else slice(None) for ps in padding_size)
             x = F.pad(x, pad=pad_info, value=0.0)
@@ -269,12 +279,7 @@ class FNO(nn.Module):
     ) -> None:
         super().__init__()
 
-        assert len(modes) == domain_dim, "Number of modes must match the domain dimension."
-        assert (
-            padding is None or len(padding) == domain_dim
-        ), "Padding must be None or match the domain dimension."
-        if padding is not None:
-            assert all(p >= 0 for p in padding), "Padding values must be non-negative."
+        _validate_grid_config(domain_dim, modes, train_res, padding)
 
         self.domain_dim = domain_dim
         self.input_channels = input_channels
@@ -321,16 +326,14 @@ class FNO(nn.Module):
         return torch.cat(grids, dim=-1).to(device)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        _check_fixed_grid(x, self.domain_dim, self.input_channels, self.train_res, channels_last=True)
         grid = self._get_grid(x.shape, x.device)
         x = torch.cat((x, grid), dim=-1)
         x = self.lifting(x)
         x = x.permute(0, -1, *list(range(1, x.ndim - 1)))
 
         if self.padding is not None:
-            resample_factor = tuple(
-                (size - 1) // (res - 1) for res, size in zip(self.train_res, x.shape[2:])
-            )
-            padding_size = tuple(rf * (pd + 1) - 1 for rf, pd in zip(resample_factor, self.padding))
+            padding_size = tuple(self.padding)
             pad_info = tuple(dim_info for ps in reversed(padding_size) for dim_info in (0, ps))
             unpad_info = tuple(slice(None, -ps) if ps > 0 else slice(None) for ps in padding_size)
             x = F.pad(x, pad=pad_info, value=0.0)

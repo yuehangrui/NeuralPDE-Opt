@@ -1,6 +1,7 @@
 import hashlib, json, os
 from pathlib import Path
 import torch
+from neuralpde_opt.chapter3.checkpoint_artifacts import validate_run_artifacts
 
 
 def sha(path):
@@ -27,6 +28,11 @@ def save(path, value):
 
 def certify(path, marker):
     path = Path(path)
+    if marker == 'COMPLETE' and (path / marker).exists():
+        verify(path, marker)
+        return
+    if (path / 'last.pt').is_file():
+        validate_run_artifacts(path, require_complete=True)
     dump(
         path / "manifest.json",
         {
@@ -45,3 +51,5 @@ def verify(path, marker):
     for name, digest in json.loads((path / "manifest.json").read_text()).items():
         if Path(name).is_absolute() or ".." in Path(name).parts or sha(path / name) != digest:
             raise ValueError("Artifact changed: " + name)
+    if (path / 'last.pt').is_file():
+        validate_run_artifacts(path, require_complete=True)

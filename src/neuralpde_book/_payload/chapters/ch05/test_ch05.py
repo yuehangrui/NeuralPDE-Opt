@@ -1,5 +1,5 @@
 """Numerical and lifecycle regressions for the adapted algorithms."""
-import copy,json,tempfile,unittest
+import copy,json,subprocess,sys,tempfile,textwrap,unittest
 from pathlib import Path
 import numpy as np
 import torch
@@ -62,7 +62,46 @@ class NumericalTests(unittest.TestCase):
         self.assertLess(np.max(np.abs(result['u']-other.x.reshape(7,7))),1e-5)
 
     def test_unconverged_labels_rejected(self):
-        with self.assertRaises(RuntimeError): self.g.optimal_control(np.zeros((7,7)),np.ones((7,7)),self.p,max_iter=1)
+        # A single lowest mode can converge exactly on the first update. Two
+        # distinct Hessian eigenmodes make this a genuine unfinished solve.
+        grid=self.g; problem=Problem(alpha=.001,lower=-1.,upper=1.)
+        x,y=grid.points[...,0],grid.points[...,1]
+        first=.2*np.sin(np.pi*x)*np.sin(np.pi*y)
+        second=.1*np.sin(2*np.pi*x)*np.sin(np.pi*y)
+        l1,l2=grid.eigenvalues[0,0],grid.eigenvalues[1,0]
+        f=np.zeros_like(first)
+        yd=(problem.alpha+l1**-2)*l1*first+(problem.alpha+l2**-2)*l2*second
+        gradient=grid.recover(f,f,yd,problem.alpha)[2]
+        updated=np.clip(-gradient/(problem.alpha+grid.s_norm**2),problem.lower,problem.upper)
+        self.assertGreater(float(grid.diagnostics(updated,f,yd,problem)['projected_residual']),1e-9)
+        with self.assertRaises(RuntimeError):grid.optimal_control(f,yd,problem,max_iter=1)
+
+    def test_reference_checks_the_final_allowed_update(self):
+        grid=Grid(4); problem=Problem(alpha=.001,lower=-1.,upper=1.)
+        mode=np.sin(np.pi*grid.points[...,0])*np.sin(np.pi*grid.points[...,1])
+        expected=.2*mode; eigenvalue=grid.eigenvalues[0,0]
+        f=np.zeros_like(expected)
+        yd=(problem.alpha+eigenvalue**-2)*eigenvalue*expected
+        result=grid.optimal_control(f,yd,problem,tol=1e-11,max_iter=1)
+        np.testing.assert_allclose(result['u'],expected,atol=1e-14,rtol=0)
+        self.assertLess(float(result['projected_residual']),1e-11)
+        self.assertEqual(result['iterations'],2)
+        self.assertEqual(result['gradient_updates'],1)
+        # The earlier successful path preserves its arrays and legacy counter.
+        ordinary=grid.optimal_control(f,yd,problem,tol=1e-11,max_iter=2)
+        for key in ('u','y','p','projected_residual'):
+            np.testing.assert_array_equal(result[key],ordinary[key])
+        self.assertEqual(ordinary['iterations'],2)
+        self.assertEqual(ordinary['gradient_updates'],1)
+
+    def test_reference_initial_solution_has_zero_updates(self):
+        grid=Grid(4); zeros=np.zeros((3,3)); problem=Problem(lower=-1.,upper=1.)
+        result=grid.optimal_control(zeros,zeros,problem,max_iter=1)
+        self.assertEqual(result['iterations'],1)
+        self.assertEqual(result['gradient_updates'],0)
+        self.assertEqual(float(result['projected_residual']),0.)
+        with self.assertRaises(ValueError):
+            grid.optimal_control(zeros,zeros,problem,max_iter=0)
 
     def test_reference_refinement(self):
         errors=[]
@@ -125,7 +164,71 @@ class NumericalTests(unittest.TestCase):
     def test_fourier_rejects_transfer_and_overlap(self):
         with self.assertRaises(ValueError): LinearFourier(2,1,1,(4,4),(8,8))
         layer=LinearFourier(2,1,1,(2,2),(8,8))
-        with self.assertRaises(AssertionError): layer(torch.ones(1,1,16,16))
+        for shape in ((1,1,16,16),(1,1,4,4),(1,1,8,9),(1,1,8),(1,2,8,8)):
+            with self.subTest(shape=shape),self.assertRaises(ValueError): layer(torch.ones(shape))
+        with self.assertRaises(TypeError): layer([[[[1.]]]])
+
+    def test_fourier_constructor_contracts(self):
+        invalid=(
+            lambda:LinearFourier(2,1,2,(2,2),(8,8),is_sap=True),
+            lambda:LinearFourier(2,1,1,(2,),(8,8)),
+            lambda:LinearFourier(2,1,1,(2,2),(8,)),
+            lambda:LinearFourier(2,1,1,(0,2),(8,8)),
+            lambda:LinearFourier(2,1,1,(2,2),(0,8)),
+            lambda:FNO(2,1,1,1,(2,),3,4,(8,8)),
+            lambda:FNO(2,1,1,1,(2,2),3,4,(8,8),padding=(1,)),
+            lambda:FNO(2,1,1,1,(2,2),3,4,(8,8),padding=(-1,0)),
+            lambda:SAPFourier(2,1,(2,2),3,4,(8,8),padding=(1,)),
+        )
+        for index,create in enumerate(invalid):
+            with self.subTest(case=index),self.assertRaises(ValueError):create()
+        for create in (
+            lambda:LinearFourier(2,1,1,(2.,2),(8,8)),
+            lambda:LinearFourier(2,1,1,(2,2),(8.,8)),
+            lambda:FNO(2,1,1,1,(2,2),3,4,(8,8),padding=(1.,0)),
+        ):
+            with self.assertRaises(TypeError):create()
+
+    def test_fourier_wrappers_reject_transfer_before_padding(self):
+        for padding in (None,(0,0),(1,1)):
+            layers=(SAPFourier(2,1,(2,2),3,4,(8,8),padding=padding),
+                    FNO(2,1,1,1,(2,2),3,4,(8,8),padding=padding))
+            for layer in layers:
+                for shape in ((1,16,16,1),(1,4,4,1),(1,8,9,1),(1,8,8,2),(1,8,1)):
+                    with self.subTest(layer=type(layer).__name__,padding=padding,shape=shape),self.assertRaises(ValueError):
+                        layer(torch.ones(shape))
+
+    def test_fourier_contracts_under_optimized_python(self):
+        script=f'import numpy\nfrom {LinearFourier.__module__} import LinearFourier, SAPFourier, FNO\n'+textwrap.dedent('''
+            import sys, unittest
+            import torch
+            torch.set_num_threads(2)
+            check=unittest.TestCase()
+            check.assertGreater(sys.flags.optimize,0)
+            invalid=(
+                lambda:LinearFourier(2,1,2,(2,2),(8,8),is_sap=True),
+                lambda:LinearFourier(2,1,1,(2,),(8,8)),
+                lambda:LinearFourier(2,1,1,(2,2),(8,)),
+                lambda:FNO(2,1,1,1,(2,),3,4,(8,8)),
+                lambda:FNO(2,1,1,1,(2,2),3,4,(8,8),padding=(1,)),
+                lambda:FNO(2,1,1,1,(2,2),3,4,(8,8),padding=(-1,0)),
+            )
+            for create in invalid:
+                with check.assertRaises(ValueError):create()
+            linear=LinearFourier(2,2,2,(2,2),(8,8),is_sap=True)
+            for shape in ((1,2,16,16),(1,2,4,4),(1,2,8),(1,1,8,8)):
+                with check.assertRaises(ValueError):linear(torch.ones(shape))
+            for padding in (None,(0,0),(1,1)):
+                for layer in (SAPFourier(2,1,(2,2),3,4,(8,8),padding=padding),
+                              FNO(2,1,1,1,(2,2),3,4,(8,8),padding=padding)):
+                    for shape in ((1,16,16,1),(1,4,4,1),(1,8,9,1)):
+                        with check.assertRaises(ValueError):layer(torch.ones(shape))
+            print('OPTIMIZED_FIXED_GRID_CONTRACTS_OK')
+        ''')
+        result=subprocess.run([sys.executable,'-O','-c',script],cwd=Path(__file__).resolve().parents[2],
+                              capture_output=True,text=True,timeout=60,check=False)
+        self.assertEqual(result.returncode,0,result.stdout+'\n'+result.stderr)
+        self.assertIn('OPTIMIZED_FIXED_GRID_CONTRACTS_OK',result.stdout)
 
     def test_sap_symmetry_positive(self):
         for n in (7,8):

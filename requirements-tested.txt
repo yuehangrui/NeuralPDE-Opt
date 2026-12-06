@@ -1,5 +1,8 @@
 # Tested scientific environment; install a CUDA-compatible PyTorch build separately.
-numpy==2.0.1
+numpy==2.1.2
 scipy==1.15.1
 matplotlib==3.10.1
 torch==2.5.1
+threadpoolctl==3.5.0
+
+# Validation overlay (separate from the scientific environment): pytest==8.4.2

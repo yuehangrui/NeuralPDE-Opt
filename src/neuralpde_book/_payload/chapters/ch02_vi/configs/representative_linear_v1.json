@@ -1,0 +1,18 @@
+{
+  "kind": "obstacle",
+  "seed": 0,
+  "width": 32,
+  "depth": 3,
+  "adam_steps": 2000,
+  "lbfgs_steps": 500,
+  "lbfgs_block": 25,
+  "learning_rate": 0.001,
+  "train_n": 128,
+  "quadrature_order": 6,
+  "validation_n": 257,
+  "validation_order": 8,
+  "tau": 0.1,
+  "alpha": 2.0,
+  "log_every": 200,
+  "device": "cuda"
+}

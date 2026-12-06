@@ -1,5 +1,6 @@
 import json,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 import numpy as np
 import torch
 from scipy.optimize import minimize
@@ -9,7 +10,7 @@ from chapters.ch05.reference import Grid
 from . import data
 from .common import Config,quadrature
 from .reference import state_qp,independent_box
-from .training import instance_loss,save,load,validation
+from .training import instance_loss,save,load,validation,train
 from .metrics import control,prolong
 from .protocol import check_disjoint,pretest,freeze,parameter_accounting,check_split_identity
 from .queue import validate_config_data
@@ -103,6 +104,19 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_config_data(c,metadata)
         c=Config(method='cnp',grid=16)
         with self.assertRaises(ValueError):validate_config_data(c,metadata)
+    def test_direct_training_rejects_wrong_problem_before_output_or_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);dataset=root/'data';data.create_train_val(dataset,(1,1),n=4)
+            for mismatch in ({'alpha':.002},{'lower':.2},{'upper':1.1},{'state_cap':.3},{'grid':8}):
+                with self.subTest(mismatch=mismatch):
+                    c=Config(method='mimo',grid=4,modes=1)
+                    for key,value in mismatch.items():setattr(c,key,value)
+                    output=root/('run_'+next(iter(mismatch)))
+                    with patch('chapters.ch05_delivery.training.Operators') as model:
+                        with self.assertRaisesRegex(ValueError,'same declared problem and grid'):
+                            train(c,output,dataset)
+                        model.assert_not_called()
+                    self.assertFalse(output.exists())
     def test_split_identity_is_not_only_unique(self):
         a,_=data.make('train',2,8);check_split_identity(a,'train')
         with self.assertRaises(ValueError):check_split_identity(a,'val')

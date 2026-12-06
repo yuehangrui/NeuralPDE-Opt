@@ -15,6 +15,33 @@ from .metrics import control, aggregate, prolong
 from .reference import state_qp
 
 
+def assessment_context(root):
+    """Bind resumable results to the frozen selection, test input and evaluator.
+
+    Legacy rows without this context must be recomputed. Source checks remain
+    subject to verify_freeze; this context does not authorize post-freeze edits.
+    """
+    root = Path(root)
+    here = Path(__file__).resolve().parent
+    names = (
+        "assessment.py", "metrics.py", "reference.py", "common.py", "training.py",
+        "protocol.py", "data.py",
+    )
+    sources = {"ch05_delivery/" + name: sha(here / name) for name in names}
+    for name in (
+        "evaluation.py", "models.py", "operators.py", "operator_blocks.py",
+        "reference.py", "problem.py", "common.py",
+    ):
+        sources["ch05/" + name] = sha(here.parent / "ch05" / name)
+    return dict(
+        schema="ch05-assessment-cache-v1",
+        selection_sha256=sha(root / "SELECTION_FROZEN.json"),
+        heldout_sha256=sha(root / "heldout/test.npz"),
+        heldout_manifest_sha256=sha(root / "heldout/manifest.json"),
+        evaluation_source_sha256=sources,
+    )
+
+
 def array(t):
     return t.detach().cpu().numpy()
 
@@ -410,13 +437,23 @@ def run(root, device="cuda", resume=False):
     started = time.time()
     if not (root / "classical/summary.json").exists():
         classical(root)
+    context = assessment_context(root)
     rows = []
     for e in frozen["entries"]:
         folder = root / "assessment" / e["key"]
         if resume and (folder / "metrics.json").exists():
             row = json.loads((folder / "metrics.json").read_text())
-            if row["checkpoint_sha256"] != e["sha256"]:
-                raise ValueError("resume model identity")
+            if (
+                row.get("checkpoint_sha256") != e["sha256"]
+                or row.get("key") != e["key"]
+                or row.get("method") != e["method"]
+                or row.get("seed") != e["seed"]
+                or row.get("assessment_context") != context
+            ):
+                raise ValueError(
+                    "resume assessment identity mismatch; remove the stale assessment "
+                    "entry and recompute it (legacy caches are not reusable)"
+                )
             rows.append(row)
             continue
         folder.mkdir(parents=True, exist_ok=True)
@@ -426,6 +463,7 @@ def run(root, device="cuda", resume=False):
             method=e["method"],
             seed=e["seed"],
             checkpoint_sha256=e["sha256"],
+            assessment_context=context,
             validation_selection_score=e["selection_score"],
             fixed=fixed_instance(model, c, split, folder, root),
         )
@@ -442,3 +480,4 @@ def run(root, device="cuda", resume=False):
         "Independent evaluation complete. Test has now been viewed; no tuning of this release.\n"
     )
     return rows
+

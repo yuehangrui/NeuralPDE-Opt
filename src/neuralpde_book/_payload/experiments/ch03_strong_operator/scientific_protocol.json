@@ -1,0 +1,18 @@
+{
+  "profile": "ch03-strong-independent-fd-v1",
+  "manuscript": "3.4.1 equations 3.38-3.39",
+  "declared_scope": "manufactured four-parameter reaction family; finite heldout population, not a uniform operator error bound",
+  "training_grid": 64,
+  "evaluation_grids": [65, 129],
+  "reference_refinement": 2,
+  "heldout_seed": 307,
+  "heldout_inputs": 32,
+  "relative_l2_max": 0.02,
+  "relative_energy_max": 0.05,
+  "relative_residual_rms_max": 0.05,
+  "boundary_max": 1e-12,
+  "reference_relative_l2_change_max": 0.0025,
+  "reference_relative_energy_change_max": 0.01,
+  "linear_solve_relative_residual_max": 1e-10,
+  "tolerance_origin": "Predeclared project targets, not numerical thresholds stated by the book. Positive reaction c>=1 gives a coercive independent discrete error bound."
+}

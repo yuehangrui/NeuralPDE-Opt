@@ -14,7 +14,7 @@ from chapters.ch05.models import Fields, SplitState, laplace
 from chapters.ch05.operators import Operators
 from chapters.ch05.training import cpu_state, operator_loss, operator_loss_dataset
 from chapters.ch05.evaluation import instance_metrics, operator_metrics
-from .common import Config, write, source_hashes, quadrature
+from .common import Config, write, source_hashes, quadrature, validate_config_data
 from .data import load as load_data, fingerprints
 
 
@@ -37,9 +37,11 @@ def save(path, model, c, updates, score, split, identity, counters):
 
 
 def load(path, device="cpu"):
+    from book_checkpoint_compat import require_identity
     b = torch.load(path, map_location="cpu", weights_only=True)
-    if b.get("schema") != "ch05-delivery-inference-v1" or b["source_hashes"] != source_hashes():
-        raise ValueError("source/schema")
+    if b.get("schema") != "ch05-delivery-inference-v1":
+        raise ValueError("checkpoint schema mismatch")
+    require_identity(b.get("source_hashes"), source_hashes(), "ch05-delivery", path)
     c = Config(**b["config"])
     c.device = device
     c.validate()
@@ -91,8 +93,9 @@ def train(c, out, data_root):
     if c.method not in INSTANCE:
         tr, meta = load_data(data_root, "train")
         va, _ = load_data(data_root, "val")
-        if meta["grid"] != c.grid or fingerprints(tr) & fingerprints(va):
-            raise ValueError("grid/overlap")
+        validate_config_data(c, meta)
+        if fingerprints(tr) & fingerprints(va):
+            raise ValueError("train/validation overlap")
         identity = {k: meta["splits"][k]["sha256"] for k in ("train", "val")}
     out.mkdir(parents=True, exist_ok=False)
     torch.manual_seed(c.seed)

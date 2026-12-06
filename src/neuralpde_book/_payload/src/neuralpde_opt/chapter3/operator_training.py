@@ -30,6 +30,7 @@ import scipy
 from scipy import sparse
 import torch
 from torch import nn
+from .reference import RELATIVE_NORM_FLOOR
 
 
 def dump_json(path, value):
@@ -222,19 +223,63 @@ def fit_normalization(train, geometry):
     return stats
 
 
+def _finite_p1_norm(values, geometry, seminorm=False):
+    """Preserve normal P1 arithmetic and rescale unsafe squares only."""
+    measure = geometry.h1_squared if seminorm else geometry.l2_squared
+    with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+        result = np.sqrt(measure(values))
+    flat = np.asarray(values, dtype=np.float64).reshape(len(values), -1)
+    scales = np.max(np.abs(flat), axis=1)
+    unsafe = ~np.isfinite(result) | ((scales > 0) & (scales < np.sqrt(np.finfo(float).tiny)))
+    if np.any(unsafe):
+        selected = flat[unsafe]
+        scale = scales[unsafe]
+        scaled = selected/np.where(scale > 0, scale, 1.)[:, None]
+        with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+            result[unsafe] = scale*np.sqrt(measure(scaled))
+    if (not np.isfinite(result).all()
+            or not seminorm and np.any((scales > 0) & (result == 0))):
+        raise ValueError('P1 error/reference norm is not representable in float64')
+    return result
+
+
+def _finite_nonnegative_mean(values):
+    """Use the historical mean unless its summation would overflow."""
+    with np.errstate(over='ignore', invalid='ignore'):
+        result = float(values.mean())
+    if not np.isfinite(result):
+        scale = float(values.max())
+        result = 0. if not scale else scale*min(1., float((values/scale).mean()))
+    if not np.isfinite(result):
+        raise ValueError('Metric mean is not representable in float64')
+    return result
+
+
 def evaluate_arrays(prediction, target, geometry, sample_ids=None):
-    """Evaluate physical values using exact public-grid P1 L2/H1 integrals."""
+    """Exact public-grid P1 metrics with a 1e-14 reference-norm floor.
+
+    Absolute errors remain physical norms. Zero prediction/zero target errors
+    are exactly zero; nonzero errors against zero/tiny targets divide by the
+    declared norm floor. Unrepresentable diagnostics raise before JSON output.
+    """
     prediction, target = np.asarray(prediction), np.asarray(target)
-    if prediction.shape != target.shape or prediction.shape[1:] != geometry.grid_shape:
+    if (prediction.ndim != 3 or not len(prediction) or prediction.shape != target.shape
+            or prediction.shape[1:] != geometry.grid_shape):
         raise ValueError("Prediction/target/geometry shapes do not agree")
-    if not np.isfinite(prediction).all() or not np.isfinite(target).all():
+    if (prediction.dtype.kind not in 'fiu' or target.dtype.kind not in 'fiu'
+            or not np.isfinite(prediction).all() or not np.isfinite(target).all()):
         raise ValueError("Non-finite prediction or target")
-    error = prediction - target
-    l2 = np.sqrt(geometry.l2_squared(error))
-    h1 = np.sqrt(geometry.h1_squared(error))
-    tiny = np.finfo(np.float64).tiny
-    rel_l2 = l2 / np.maximum(np.sqrt(geometry.l2_squared(target)), tiny)
-    rel_h1 = h1 / np.maximum(np.sqrt(geometry.h1_squared(target)), tiny)
+    if prediction.dtype.kind in 'iu' or target.dtype.kind in 'iu':
+        prediction, target = prediction.astype(np.float64), target.astype(np.float64)
+    with np.errstate(over='ignore', invalid='ignore'):
+        error = prediction - target
+    if not np.isfinite(error).all():
+        raise ValueError('Prediction error is not representable in the input dtype')
+    l2 = _finite_p1_norm(error, geometry)
+    h1 = _finite_p1_norm(error, geometry, seminorm=True)
+    with np.errstate(over='ignore', invalid='ignore'):
+        rel_l2 = l2 / np.maximum(_finite_p1_norm(target, geometry), RELATIVE_NORM_FLOOR)
+        rel_h1 = h1 / np.maximum(_finite_p1_norm(target, geometry, seminorm=True), RELATIVE_NORM_FLOOR)
     boundary = np.max(np.abs(prediction.reshape(len(prediction), -1)[:, geometry.boundary]), axis=1)
     arrays = {
         "absolute_l2": l2,
@@ -243,6 +288,8 @@ def evaluate_arrays(prediction, target, geometry, sample_ids=None):
         "relative_h1_seminorm": rel_h1,
         "boundary_max": boundary,
     }
+    if any(not np.isfinite(values).all() for values in arrays.values()):
+        raise ValueError('Relative P1 error is not representable in float64')
     ids = (
         list(map(str, sample_ids)) if sample_ids is not None else list(map(str, range(len(target))))
     )
@@ -250,7 +297,7 @@ def evaluate_arrays(prediction, target, geometry, sample_ids=None):
         raise ValueError("Sample ID count differs from batch size")
     return {
         "count": len(target),
-        "mean": {k: float(v.mean()) for k, v in arrays.items()},
+        "mean": {k: _finite_nonnegative_mean(v) for k, v in arrays.items()},
         "max": {k: float(v.max()) for k, v in arrays.items()},
         "per_sample": [
             {"sample_id": sid, **{k: float(v[i]) for k, v in arrays.items()}}

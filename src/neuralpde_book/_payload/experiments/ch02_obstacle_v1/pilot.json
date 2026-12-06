@@ -1,0 +1,48 @@
+{
+  "name": "pilot",
+  "seeds": [
+    0
+  ],
+  "taus": [
+    0.01,
+    0.1,
+    1.0
+  ],
+  "adam_steps": 1200,
+  "lbfgs_steps": 400,
+  "lbfgs_block": 50,
+  "log_every": 400,
+  "learning_rate": 0.001,
+  "quadrature_order": 4,
+  "validation_order": 6,
+  "problems": {
+    "1": {
+      "width": 32,
+      "depth": 3,
+      "train_n": 64,
+      "validation_n": 193
+    },
+    "2": {
+      "width": 64,
+      "depth": 4,
+      "train_n": 16,
+      "validation_n": 49
+    }
+  },
+  "fem_levels": {
+    "1": [
+      64,
+      128,
+      256
+    ],
+    "2": [
+      32,
+      64,
+      128
+    ]
+  },
+  "reference_validation_n": {
+    "1": 257,
+    "2": 97
+  }
+}

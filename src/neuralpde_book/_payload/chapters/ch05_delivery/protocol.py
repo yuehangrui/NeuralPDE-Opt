@@ -246,23 +246,37 @@ def selected_training_loss(model, c, split, tr):
 
 
 def old_sources():
+    # Paste this function into chapters/ch05_delivery/protocol.py. Existing
+    # pathlib.Path, json and sha imports remain; no checkpoint loader changes.
+    from book_source import verify_current_profile, require_profile_files
+
+    root = Path(__file__).resolve().parents[2]
+    profile = verify_current_profile(root)
+    if profile is not None:
+        require_profile_files(profile, ("book_source.py", "chapters/ch05_delivery/protocol.py"))
     answer = []
     for name in (
-        "ch04",
-        "ch04_adaptation",
-        "ch04_operator_learning",
-        "ch04_operator_adaptation",
-        "ch04_completion",
-        "ch04_delivery",
-        "ch05",
+        "ch04", "ch04_adaptation", "ch04_operator_learning",
+        "ch04_operator_adaptation", "ch04_completion", "ch04_delivery", "ch05",
     ):
-        p = Path("chapters") / name
-        m = json.loads((p / "RUNTIME_MANIFEST.json").read_text())
-        for file, h in m.items():
-            if sha(p / file) != h:
-                raise ValueError("old frozen source changed: " + str(p / file))
-        answer.append(dict(module=name, files=len(m)))
+        directory = root / "chapters" / name
+        records = json.loads((directory / "RUNTIME_MANIFEST.json").read_text(encoding="utf-8"))
+        if profile is None:
+            # Preserve the exact historical fallback. None from the new helper
+            # requires this loop; it is never a successful current-source check.
+            for filename, expected in records.items():
+                if sha(directory / filename) != expected:
+                    raise ValueError("old frozen source changed: " + str(directory / filename))
+            answer.append(dict(module=name, files=len(records)))
+        else:
+            required = {"chapters/" + name + "/" + filename for filename in records}
+            required.add("chapters/" + name + "/RUNTIME_MANIFEST.json")
+            require_profile_files(profile, required)
+            answer.append(dict(module=name, files=len(records),
+                               source_profile=profile["identity"],
+                               payload_sha256=profile["payload_sha256"]))
     return answer
+
 
 
 def pretest(root):
@@ -371,7 +385,9 @@ def generate_holdout(root):
     if d.exists():
         raise FileExistsError(d)
     spec = f["test_protocol"]
-    a, ref = make("test", spec["count"], spec["grid"])
+    if "stream" not in spec:
+        raise ValueError("frozen test protocol must declare its random stream")
+    a, ref = make("test", spec["count"], spec["grid"], seed_sequence=spec["stream"])
     validate(a, spec["grid"])
     check_split_identity(a, "test")
     ids = fingerprints(a)
@@ -391,11 +407,13 @@ def generate_holdout(root):
             created_unix=time.time(),
             sha256=sha(d / "test.npz"),
             selection_sha256=sha(root / "SELECTION_FROZEN.json"),
+            seed_sequence=spec["stream"],
             reference=ref,
             no_train_val_overlap=True,
         ),
     )
     return a
+
 
 
 def load_holdout(root):

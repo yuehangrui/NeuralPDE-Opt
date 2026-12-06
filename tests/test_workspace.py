@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from neuralpde_book import __version__
 from neuralpde_book.workspace import initialize,verify,payload
 
 
@@ -10,6 +11,7 @@ class WorkspaceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=initialize(Path(tmp)/'standalone')
             self.assertGreater(len(verify(root)['files']),200)
+            self.assertEqual(json.loads((root/'WORKSPACE.json').read_text())['version'], __version__)
             self.assertFalse((root/'references/legacy_source').exists())
             self.assertTrue((root/'src/neuralpde_ch02/models.py').is_file())
             self.assertTrue((root/'third_party/ch03_upstream/deepxde/LICENSE').is_file())

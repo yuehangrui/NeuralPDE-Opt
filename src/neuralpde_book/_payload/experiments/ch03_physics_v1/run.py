@@ -8,6 +8,7 @@ import copy
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import platform
 import shutil
@@ -28,6 +29,7 @@ from neuralpde_opt.chapter3.operator_training import (
 from neuralpde_opt.chapter3.reaction_training import public_data_only, seed_everything
 from neuralpde_opt.chapter3.reaction_operators import make_reaction_model
 from neuralpde_opt.chapter3.reaction_data import verify_dataset
+from neuralpde_opt.chapter3.checkpoint_artifacts import validate_run_artifacts
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -61,6 +63,11 @@ def sources():
 
 def certify(path, marker="COMPLETE"):
     path = Path(path)
+    if marker == 'COMPLETE' and (path / marker).exists():
+        verify(path, marker)
+        return
+    if (path / 'last.pt').is_file():
+        validate_run_artifacts(path, require_complete=True)
     dump(
         path / "manifest.json",
         {
@@ -83,6 +90,8 @@ def verify(path, marker="COMPLETE"):
     for name, h in json.loads((path / "manifest.json").read_text()).items():
         if Path(name).is_absolute() or ".." in Path(name).parts or sha(path / name) != h:
             raise ValueError("Changed artifact: " + name)
+    if (path / 'last.pt').is_file():
+        validate_run_artifacts(path, require_complete=True)
 
 
 def validate_config(c):
@@ -122,6 +131,11 @@ def validate_config(c):
     names = []
     for case in c["cases"]:
         names.append(case["name"])
+        residual_weight = case.get("residual_weight", 0.0)
+        if (isinstance(residual_weight, bool)
+                or not isinstance(residual_weight, (int, float))
+                or not np.isfinite(residual_weight) or residual_weight < 0):
+            raise ValueError("Invalid residual weight")
         if (
             type(case["labels"]) is not int
             or case["labels"] < 0
@@ -129,7 +143,7 @@ def validate_config(c):
             or case["physics_weight"] < 0
         ):
             raise ValueError("Invalid case")
-        if case["labels"] == 0 and case["physics_weight"] == 0:
+        if case["labels"] == 0 and case["physics_weight"] == 0 and residual_weight == 0:
             raise ValueError("Empty objective")
     if len(set(names)) != len(names):
         raise ValueError("Duplicate cases")
@@ -201,6 +215,9 @@ def train_one(
     if resume:
         if json.loads((path / "identity.json").read_text()) != run_identity:
             raise ValueError("Changed run identity")
+        if (path / 'COMPLETE').exists():
+            verify(path)
+            return validate_run_artifacts(path, run_identity, config['epochs'], require_complete=True)
     else:
         path.mkdir(parents=True, exist_ok=False)
         dump(path / "identity.json", run_identity)
@@ -231,9 +248,10 @@ def train_one(
         "parameter_count": sum(p.numel() for p in model.parameters()),
     }
     if resume:
-        state = torch.load(path / "last.pt", map_location="cpu", weights_only=True)
-        if state["identity"] != run_identity:
-            raise ValueError("Changed checkpoint identity")
+        state = validate_run_artifacts(path, run_identity, config['epochs'], repair=True,
+            save=save, dump=dump, model_template=model.state_dict(), state_fields={'normalization': norm},
+            expected_steps=torch.load(path / 'last.pt', map_location='cpu', weights_only=True)['epoch']
+                           * math.ceil(len(data['train']['c']) / config['batch_size']))
         model.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         scheduler.load_state_dict(state["scheduler"])
@@ -281,13 +299,14 @@ def train_one(
         order = rng.permutation(len(c))
         loss_mean = 0.0
         energy_mean = 0.0
+        residual_mean = 0.0
         data_mean = 0.0
         for begin in range(0, len(c), config["batch_size"]):
             indices = order[begin : begin + config["batch_size"]]
             ix = torch.tensor(indices, device=device)
             opt.zero_grad(set_to_none=True)
             pred = model(c[ix])
-            loss, supervised, energy = objective(
+            loss, supervised, energy, residual = objective(
                 pred,
                 None if target is None else target[ix],
                 selected[ix],
@@ -296,6 +315,8 @@ def train_one(
                 case["physics_weight"],
                 case["labels"],
                 len(c),
+                residual_weight=case.get("residual_weight", 0.0),
+                return_residual=True,
             )
             if not torch.isfinite(loss):
                 raise RuntimeError("Nonfinite objective")
@@ -308,10 +329,13 @@ def train_one(
             loss_mean += float(loss.detach()) * w
             data_mean += float(supervised.detach()) * w
             energy_mean += float(energy.detach()) * w
+            residual_mean += float(residual.detach()) * w
             state["optimizer_steps"] += 1
             state["input_visits"] += len(ix)
             state["supervised_label_visits"] += int(mask[indices].sum())
-            state["physics_input_visits"] += len(ix) if case["physics_weight"] else 0
+            state["physics_input_visits"] += len(ix) if (
+                case["physics_weight"] or case.get("residual_weight", 0.0)
+            ) else 0
         val_pred = predict(model, data["val"]["c"], device, config["eval_batch_size"])
         val_score = score(val_pred, data["val"]["y"], geometry)
         train_score = None
@@ -334,6 +358,8 @@ def train_one(
             "val_l2": val_score,
             "learning_rate": float(opt.param_groups[0]["lr"]),
         }
+        if case.get("residual_weight", 0.0):
+            row["relative_weak_residual_objective"] = residual_mean
         state["history"].append(row)
         scheduler.step()
         state["epoch"] = epoch
@@ -364,6 +390,12 @@ def train_one(
 
 
 def finish_one(path, state, config, case, data, geometry, system, device):
+    validate_run_artifacts(path, {**state['identity'], 'config': config, 'case': case, 'device': device},
+                           config['epochs'], state=state, require_complete=True,
+                           expected_steps=config['epochs'] * math.ceil(len(data['train']['c']) / config['batch_size']))
+    if (path / 'COMPLETE').exists():
+        verify(path)
+        return json.loads((path / 'metrics.json').read_text())
     expected = config["epochs"] * (
         (len(data["train"]["c"]) + config["batch_size"] - 1) // config["batch_size"]
     )

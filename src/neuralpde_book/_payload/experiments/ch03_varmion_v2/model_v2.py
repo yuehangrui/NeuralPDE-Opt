@@ -67,8 +67,24 @@ class MatrixMap(nn.Module):
         factor = self.l0 @ factor
         return factor @ factor.transpose(-1, -2)
 
-    def forward(self, sensors, loads):
-        return torch.einsum("bij,bj->bi", self.matrix(sensors), loads)
+    def forward(self, sensors, loads, boundary_loads=None):
+        """Apply the coefficient map to volume and optional boundary encodings.
+
+        Omitting ``boundary_loads`` preserves the historical Q=0 call exactly.
+        Both channel vectors must be encoded in the same reduced output basis.
+        """
+        if boundary_loads is None:
+            total_load = loads
+        else:
+            if (not isinstance(loads, torch.Tensor)
+                    or not isinstance(boundary_loads, torch.Tensor)
+                    or loads.ndim != 2 or boundary_loads.shape != loads.shape
+                    or boundary_loads.device != loads.device or boundary_loads.dtype != loads.dtype
+                    or not loads.is_floating_point() or not torch.isfinite(loads).all()
+                    or not torch.isfinite(boundary_loads).all()):
+                raise ValueError("Volume and boundary latent loads must match in shape/device/dtype")
+            total_load = loads + boundary_loads
+        return torch.einsum("bij,bj->bi", self.matrix(sensors), total_load)
 
 
 def operator_loss(k, whitened_operator, inverse_l0):
